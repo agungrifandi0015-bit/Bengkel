@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelanggan - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .customer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .customer-card {
+            transition: all 0.3s;
+            border: 1px solid #e3e6f0;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        
+        .vehicle-count {
+            font-size: 0.85rem;
+        }
+        
+        .contact-info {
+            font-size: 0.85rem;
+        }
+        
+        .last-transaction {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transaksi.html">
+                            <i class="bi bi-receipt"></i> Transaksi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sparepart.html">
+                            <i class="bi bi-gear"></i> Sparepart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kendaraan.html">
+                            <i class="bi bi-truck"></i> Kendaraan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html">
+                            <i class="bi bi-list-check"></i> Layanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="pelanggan.html">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="laporan.html">
+                            <i class="bi bi-bar-chart"></i> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pengguna.html">
+                            <i class="bi bi-person-gear"></i> Pengguna
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h4 class="page-title mb-0">Manajemen Pelanggan</h4>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notification-badge">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-count">3</span>
+                        </div>
+                        
+                        <div class="user-profile dropdown">
+                            <div class="user-avatar" data-bs-toggle="dropdown">
+                                A
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">Administrator</div>
+                                <div class="user-role">Admin</div>
+                            </div>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Akun</h6></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card primary">
+                            <div class="stat-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalCustomers">0</h3>
+                                    <p>Total Pelanggan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalVehicles">0</h3>
+                                    <p>Total Kendaraan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="bi bi-cash-coin"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="activeCustomers">0</h3>
+                                    <p>Pelanggan Aktif</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="newThisMonth">0</h3>
+                                    <p>Bulan Ini</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Bar -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex gap-2">
+                                    <div class="search-box">
+                                        <i class="bi bi-search"></i>
+                                        <input type="text" class="form-control" id="searchCustomer" 
+                                               placeholder="Cari nama, telepon, atau email...">
+                                    </div>
+                                    <button class="btn btn-outline-primary" onclick="exportCustomers()">
+                                        <i class="bi bi-download me-1"></i>Export
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-primary" onclick="showAddCustomer()">
+                                    <i class="bi bi-plus-circle me-2"></i>Tambah Pelanggan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Toggle -->
+                <div class="mb-4">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="viewMode" id="viewCards" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="viewCards">
+                            <i class="bi bi-grid-3x3-gap"></i> Cards
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="viewMode" id="viewTable" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="viewTable">
+                            <i class="bi bi-list-ul"></i> Table
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Customers Cards View -->
+                <div id="customersCardsView">
+                    <div class="row g-4" id="customersGrid">
+                        <!-- Customers will be loaded here -->
+                        <div class="col-12 text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Memuat data pelanggan...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customers Table View (hidden by default) -->
+                <div id="customersTableView" class="d-none">
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th width="50">#</th>
+                                            <th>Pelanggan</th>
+                                            <th>Kontak</th>
+                                            <th>Alamat</th>
+                                            <th>Kendaraan</th>
+                                            <th>Transaksi</th>
+                                            <th>Terakhir Service</th>
+                                            <th width="120">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customersTable">
+                                        <!-- Table rows will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="card-footer">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="text-muted">
+                                    Menampilkan <span id="startItem">0</span>-<span id="endItem">0</span> dari 
+                                    <span id="totalItems">0</span> pelanggan
+                                </div>
+                                <nav>
+                                    <ul class="pagination pagination-sm mb-0" id="pagination">
+                                        <!-- Pagination will be inserted here -->
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let customersData = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let totalPages = 1;
+        
+        // Check authentication
+        if (!authToken) {
+            window.location.href = 'login.html';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCustomersData();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('searchCustomer').addEventListener('input', debounce(filterCustomers, 500));
+            
+            // View mode toggle
+            document.getElementById('viewCards').addEventListener('change', function() {
+                document.getElementById('customersCardsView').classList.remove('d-none');
+                document.getElementById('customersTableView').classList.add('d-none');
+            });
+            
+            document.getElementById('viewTable').addEventListener('change', function() {
+                document.getElementById('customersCardsView').classList.add('d-none');
+                document.getElementById('customersTableView').classList.remove('d-none');
+                renderCustomersTable(customersData);
+            });
+            
+            // Sidebar toggle
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+        
+        // Load customers data
+        async function loadCustomersData(page = 1) {
+            try {
+                const response = await fetch(`${API_BASE}users.php?role=pelanggan&page=${page}&limit=${itemsPerPage}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    customersData = data.data.data || data.data;
+                    currentPage = data.data.pagination?.page || 1;
+                    totalPages = data.data.pagination?.total_pages || 1;
+                    
+                    // Load additional data for each customer
+                    await enrichCustomersData();
+                    
+                    // Update stats
+                    updateStatistics();
+                    
+                    // Render data
+                    renderCustomersGrid(customersData);
+                    renderCustomersTable(customersData);
+                    updatePagination();
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                showError('Gagal memuat data pelanggan');
+            }
+        }
+        
+        // Enrich customers data with vehicles and transaction info
+        async function enrichCustomersData() {
+            for (let customer of customersData) {
+                try {
+                    // Get vehicles for this customer
+                    const vehiclesRes = await fetch(`${API_BASE}kendaraan.php?pelanggan_id=${customer.id}`, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    
+                    if (vehiclesRes.ok) {
+                        const vehiclesData = await vehiclesRes.json();
+                        if (vehiclesData.success) {
+                            customer.vehicles = vehiclesData.data.data || vehiclesData.data || [];
+                            customer.vehicle_count = customer.vehicles.length;
+                        }
+                    }
+                    
+                    // Get last transaction for this customer
+                    const transactionsRes = await fetch(`${API_BASE}transaksi.php?pelanggan_id=${customer.id}&limit=1`, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    
+                    if (transactionsRes.ok) {
+                        const transactionsData = await transactionsRes.json();
+                        if (transactionsData.success && transactionsData.data.data && transactionsData.data.data.length > 0) {
+                            customer.last_transaction = transactionsData.data.data[0];
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error enriching customer data:', error);
+                }
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            const totalCustomers = customersData.length;
+            const totalVehicles = customersData.reduce((sum, customer) => sum + (customer.vehicle_count || 0), 0);
+            
+            // Calculate active customers (those with transactions in last 30 days)
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            
+            const activeCustomers = customersData.filter(customer => {
+                if (!customer.last_transaction) return false;
+                const lastDate = new Date(customer.last_transaction.tanggal_masuk);
+                return lastDate >= thirtyDaysAgo;
+            }).length;
+            
+            // New customers this month
+            const thisMonth = new Date().getMonth();
+            const newThisMonth = customersData.filter(customer => {
+                const createdDate = new Date(customer.created_at);
+                return createdDate.getMonth() === thisMonth;
+            }).length;
+            
+            document.getElementById('totalCustomers').textContent = totalCustomers;
+            document.getElementById('totalVehicles').textContent = totalVehicles;
+            document.getElementById('activeCustomers').textContent = activeCustomers;
+            document.getElementById('newThisMonth').textContent = newThisMonth;
+        }
+        
+        // Render customers grid
+        function renderCustomersGrid(data) {
+            const grid = document.getElementById('customersGrid');
+            
+            if (data.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-people display-4 text-muted"></i>
+                        <p class="mt-3">Tidak ada data pelanggan</p>
+                        <button class="btn btn-primary btn-sm" onclick="showAddCustomer()">
+                            <i class="bi bi-plus-circle me-1"></i>Tambah Pelanggan
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = data.map(customer => `
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card customer-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="customer-avatar me-3">
+                                    ${customer.nama.charAt(0).toUpperCase()}
+                                </div>
+                                <div>
+                                    <h6 class="card-title mb-1">${customer.nama}</h6>
+                                    <small class="text-muted">ID: ${customer.id}</small>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-info mb-3">
+                                ${customer.telepon ? `
+                                    <div class="d-flex align-items-center mb-1">
+                                        <i class="bi bi-telephone me-2"></i>
+                                        <span>${customer.telepon}</span>
+                                    </div>
+                                ` : ''}
+                                
+                                ${customer.email ? `
+                                    <div class="d-flex align-items-center mb-1">
+                                        <i class="bi bi-envelope me-2"></i>
+                                        <span>${customer.email}</span>
+                                    </div>
+                                ` : ''}
+                                
+                                ${customer.alamat ? `
+                                    <div class="d-flex align-items-start">
+                                        <i class="bi bi-geo-alt me-2 mt-1"></i>
+                                        <span class="text-truncate-2">${customer.alamat}</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <div class="vehicle-count">
+                                        <i class="bi bi-truck me-1"></i>
+                                        ${customer.vehicle_count || 0} kendaraan
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge bg-${customer.last_transaction ? 'success' : 'secondary'}">
+                                        ${customer.last_transaction ? 'Aktif' : 'Baru'}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            ${customer.last_transaction ? `
+                                <div class="last-transaction mb-3">
+                                    <div class="text-muted">Transaksi terakhir:</div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>${customer.last_transaction.kode_transaksi}</span>
+                                        <span>${formatDate(customer.last_transaction.tanggal_masuk)}</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="border-top pt-3">
+                                <div class="btn-group w-100">
+                                    <button class="btn btn-outline-info btn-sm" onclick="viewCustomer(${customer.id})">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm" onclick="editCustomer(${customer.id})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="viewCustomerVehicles(${customer.id})">
+                                        <i class="bi bi-truck"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="deleteCustomer(${customer.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render customers table
+        function renderCustomersTable(data) {
+            const tbody = document.getElementById('customersTable');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-people display-4 text-muted"></i>
+                            <p class="mt-3">Tidak ada data pelanggan</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map((customer, index) => `
+                <tr>
+                    <td>${((currentPage - 1) * itemsPerPage) + index + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="customer-avatar me-2">
+                                ${customer.nama.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">${customer.nama}</div>
+                                <small class="text-muted">ID: ${customer.id}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${customer.telepon || '-'}</div>
+                        <div class="text-muted">${customer.email || '-'}</div>
+                    </td>
+                    <td>
+                        <div class="text-truncate" style="max-width: 200px;" title="${customer.alamat || ''}">
+                            ${customer.alamat || '-'}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">${customer.vehicle_count || 0}</span>
+                    </td>
+                    <td>
+                        ${customer.last_transaction ? `
+                            <div>
+                                <div>${customer.last_transaction.kode_transaksi}</div>
+                                <div class="text-muted">${formatDate(customer.last_transaction.tanggal_masuk)}</div>
+                            </div>
+                        ` : 'Belum ada'}
+                    </td>
+                    <td>
+                        ${customer.last_transaction ? formatDate(customer.last_transaction.tanggal_masuk) : '-'}
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-info" onclick="viewCustomer(${customer.id})" 
+                                    title="Detail">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editCustomer(${customer.id})" 
+                                    title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteCustomer(${customer.id})" 
+                                    title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Update pagination
+        function updatePagination() {
+            const startItem = ((currentPage - 1) * itemsPerPage) + 1;
+            const endItem = Math.min(currentPage * itemsPerPage, customersData.length);
+            const totalItems = customersData.length * totalPages;
+            
+            document.getElementById('startItem').textContent = startItem;
+            document.getElementById('endItem').textContent = endItem;
+            document.getElementById('totalItems').textContent = totalItems;
+            
+            const pagination = document.getElementById('pagination');
+            let paginationHtml = '';
+            
+            // Previous button
+            paginationHtml += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    paginationHtml += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+            
+            // Next button
+            paginationHtml += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+            
+            pagination.innerHTML = paginationHtml;
+        }
+        
+        // Change page
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            loadCustomersData(page);
+        }
+        
+        // Filter customers
+        function filterCustomers() {
+            const searchTerm = document.getElementById('searchCustomer').value.toLowerCase();
+            
+            if (!searchTerm) {
+                renderCustomersGrid(customersData);
+                renderCustomersTable(customersData);
+                return;
+            }
+            
+            const filtered = customersData.filter(customer =>
+                customer.nama.toLowerCase().includes(searchTerm) ||
+                (customer.telepon && customer.telepon.includes(searchTerm)) ||
+                (customer.email && customer.email.toLowerCase().includes(searchTerm)) ||
+                (customer.alamat && customer.alamat.toLowerCase().includes(searchTerm))
+            );
+            
+            renderCustomersGrid(filtered);
+            renderCustomersTable(filtered);
+        }
+        
+        // Show add customer modal
+        function showAddCustomer() {
+            const modalContent = `
+                <form id="addCustomerForm" onsubmit="saveCustomer(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="nama" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="username" required>
+                                <div class="form-text">Digunakan untuk login</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" name="password" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Telepon</label>
+                                <input type="text" class="form-control" name="telepon">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Alamat</label>
+                                <textarea class="form-control" name="alamat" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="role" value="pelanggan">
+                    
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Simpan
+                        </button>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Tambah Pelanggan Baru', modalContent);
+        }
+        
+        // Save customer
+        async function saveCustomer(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch(API_BASE + 'users.php', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pelanggan berhasil ditambahkan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadCustomersData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menambahkan pelanggan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving customer:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menyimpan'
+                });
+            }
+        }
+        
+        // View customer details
+        async function viewCustomer(id) {
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const customer = result.data;
+                    
+                    // Get customer vehicles
+                    const vehiclesRes = await fetch(`${API_BASE}kendaraan.php?pelanggan_id=${id}`, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    
+                    let vehicles = [];
+                    if (vehiclesRes.ok) {
+                        const vehiclesData = await vehiclesRes.json();
+                        if (vehiclesData.success) {
+                            vehicles = vehiclesData.data.data || vehiclesData.data || [];
+                        }
+                    }
+                    
+                    // Get customer transactions
+                    const transactionsRes = await fetch(`${API_BASE}transaksi.php?pelanggan_id=${id}&limit=5`, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+                    
+                    let transactions = [];
+                    if (transactionsRes.ok) {
+                        const transactionsData = await transactionsRes.json();
+                        if (transactionsData.success && transactionsData.data.data) {
+                            transactions = transactionsData.data.data;
+                        }
+                    }
+                    
+                    const modalContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Nama:</th>
+                                        <td>${customer.nama}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Username:</th>
+                                        <td>${customer.username}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td>${customer.email || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Telepon:</th>
+                                        <td>${customer.telepon || '-'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Role:</th>
+                                        <td>
+                                            <span class="badge bg-info">${customer.role}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Terdaftar Sejak:</th>
+                                        <td>${formatDateTime(customer.created_at)}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        ${customer.alamat ? `
+                            <div class="mt-3">
+                                <h6>Alamat:</h6>
+                                <div class="alert alert-secondary">${customer.alamat}</div>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Kendaraan (${vehicles.length})</h6>
+                                <button class="btn btn-sm btn-primary" onclick="viewCustomerVehicles(${id})">
+                                    <i class="bi bi-eye me-1"></i>Lihat Semua
+                                </button>
+                            </div>
+                            
+                            ${vehicles.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Plat</th>
+                                                <th>Merk/Model</th>
+                                                <th>Tahun</th>
+                                                <th>Jenis</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${vehicles.slice(0, 3).map(vehicle => `
+                                                <tr>
+                                                    <td>${vehicle.nomor_plat}</td>
+                                                    <td>${vehicle.merk} ${vehicle.model}</td>
+                                                    <td>${vehicle.tahun || '-'}</td>
+                                                    <td>${vehicle.jenis_kendaraan}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : `
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Belum ada kendaraan terdaftar
+                                </div>
+                            `}
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Transaksi Terakhir</h6>
+                                <button class="btn btn-sm btn-primary" onclick="viewCustomerTransactions(${id})">
+                                    <i class="bi bi-eye me-1"></i>Lihat Semua
+                                </button>
+                            </div>
+                            
+                            ${transactions.length > 0 ? `
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Kode</th>
+                                                <th>Tanggal</th>
+                                                <th>Status</th>
+                                                <th>Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${transactions.map(transaction => `
+                                                <tr>
+                                                    <td>${transaction.kode_transaksi}</td>
+                                                    <td>${formatDate(transaction.tanggal_masuk)}</td>
+                                                    <td>
+                                                        <span class="badge ${getStatusBadgeClass(transaction.status)}">
+                                                            ${transaction.status}
+                                                        </span>
+                                                    </td>
+                                                    <td>Rp ${formatNumber(transaction.total_bayar || 0)}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : `
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Belum ada transaksi
+                                </div>
+                            `}
+                        </div>
+                        
+                        <div class="text-end mt-4">
+                            <button class="btn btn-warning" onclick="editCustomer(${customer.id})">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </button>
+                            <button class="btn btn-primary" onclick="addVehicleForCustomer(${customer.id})">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Kendaraan
+                            </button>
+                        </div>
+                    `;
+                    
+                    showModal(`Detail: ${customer.nama}`, modalContent, 'modal-xl');
+                }
+            } catch (error) {
+                console.error('Error viewing customer:', error);
+                showError('Gagal memuat detail pelanggan');
+            }
+        }
+        
+        // View customer vehicles
+        function viewCustomerVehicles(customerId) {
+            // Store customer ID and redirect to vehicles page
+            localStorage.setItem('filterCustomerId', customerId);
+            window.location.href = 'kendaraan.html';
+        }
+        
+        // View customer transactions
+        function viewCustomerTransactions(customerId) {
+            // Store customer ID and redirect to transactions page
+            localStorage.setItem('filterCustomerId', customerId);
+            window.location.href = 'transaksi.html';
+        }
+        
+        // Add vehicle for customer
+        function addVehicleForCustomer(customerId) {
+            // Store customer ID and redirect to add vehicle
+            localStorage.setItem('selectedCustomerId', customerId);
+            window.location.href = 'kendaraan.html';
+        }
+        
+        // Edit customer
+        async function editCustomer(id) {
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const customer = result.data;
+                    
+                    const modalContent = `
+                        <form id="editCustomerForm" onsubmit="updateCustomer(event, ${id})">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="nama" 
+                                               value="${customer.nama}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Username <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="username" 
+                                               value="${customer.username}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password Baru</label>
+                                        <input type="password" class="form-control" name="password">
+                                        <div class="form-text">Kosongkan jika tidak ingin mengubah password</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" 
+                                               value="${customer.email || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Telepon</label>
+                                        <input type="text" class="form-control" name="telepon" 
+                                               value="${customer.telepon || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Alamat</label>
+                                        <textarea class="form-control" name="alamat" rows="3">${customer.alamat || ''}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-end mt-3">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>Update
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                    
+                    showModal(`Edit: ${customer.nama}`, modalContent);
+                }
+            } catch (error) {
+                console.error('Error editing customer:', error);
+                showError('Gagal memuat data untuk edit');
+            }
+        }
+        
+        // Update customer
+        async function updateCustomer(event, id) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Remove empty password field
+            if (!data.password) delete data.password;
+            
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pelanggan berhasil diupdate',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadCustomersData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal mengupdate pelanggan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error updating customer:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat mengupdate'
+                });
+            }
+        }
+        
+        // Delete customer
+        async function deleteCustomer(id) {
+            const confirm = await Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: 'Apakah Anda yakin ingin menghapus pelanggan ini? Semua data kendaraan dan transaksi terkait akan terpengaruh.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+            
+            if (!confirm.isConfirmed) return;
+            
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pelanggan berhasil dihapus',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Reload data
+                    loadCustomersData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menghapus pelanggan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error deleting customer:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menghapus'
+                });
+            }
+        }
+        
+        // Export customers
+        function exportCustomers() {
+            // This would typically generate a CSV or Excel file
+            Swal.fire({
+                icon: 'info',
+                title: 'Export Data',
+                text: 'Fitur export akan menghasilkan file CSV/Excel. (Belum diimplementasi)'
+            });
+        }
+        
+        // Helper functions
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'menunggu': return 'bg-warning';
+                case 'diproses': return 'bg-info';
+                case 'selesai': return 'bg-success';
+                case 'dibatalkan': return 'bg-danger';
+                case 'sudah_bayar': return 'bg-primary';
+                default: return 'bg-secondary';
+            }
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+        
+        function formatDateTime(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+        
+        function showModal(title, content, size = '') {
+            const modalHtml = `
+                <div class="modal fade" id="dynamicModal" tabindex="-1">
+                    <div class="modal-dialog ${size}">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalContainer').innerHTML = modalHtml;
+            const modal = new bootstrap.Modal(document.getElementById('dynamicModal'));
+            modal.show();
+            
+            // Cleanup after hide
+            document.getElementById('dynamicModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+        
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message
+            });
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    </script>
+</body>
+</html>

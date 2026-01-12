@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layanan - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .service-category-badge { font-size: 0.75rem; padding: 0.35em 0.65em; }
+        .service-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; margin-right: 1rem; flex-shrink: 0; }
+        .service-icon.umum { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .service-icon.mesin { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .service-icon.kelistrikan { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .service-icon.bodywork { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .service-icon.perawatan { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .service-icon.darurat { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; }
+        .service-card { transition: all 0.3s ease; border-left: 4px solid transparent; position: relative; }
+        .service-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); }
+        .price-tag { font-size: 1.5rem; font-weight: 700; color: #2e59d9; }
+        .status-active { background-color: rgba(40, 167, 69, 0.1); color: #28a745; }
+        .status-inactive { background-color: rgba(108, 117, 125, 0.1); color: #6c757d; }
+        .category-btn { padding: 0.5rem 1rem; border-radius: 20px; border: 2px solid #e3e6f0; background: white; transition: all 0.3s ease; }
+        .category-btn.active { border-color: #4e73df; background: #4e73df; color: white; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo"><i class="bi bi-tools"></i></div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="transaksi.html"><i class="bi bi-receipt"></i> Transaksi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="sparepart.html"><i class="bi bi-gear"></i> Sparepart</a></li>
+                    <li class="nav-item"><a class="nav-link" href="kendaraan.html"><i class="bi bi-truck"></i> Kendaraan</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="layanan.html"><i class="bi bi-list-check"></i> Layanan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pelanggan.html"><i class="bi bi-people"></i> Pelanggan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="laporan.html"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+                    <li class="nav-item"><a class="nav-link" href="pengguna.html"><i class="bi bi-person-gear"></i> Pengguna</a></li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div id="content-wrapper">
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3"><i class="bi bi-list"></i></button>
+                        <h4 class="page-title mb-0">Manajemen Layanan</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <input type="text" class="form-control w-auto" id="searchService" placeholder="Cari nama layanan...">
+                                    <select class="form-select w-auto" id="filterStatus">
+                                        <option value="">Semua Status</option>
+                                        <option value="active">Aktif</option>
+                                        <option value="inactive">Nonaktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-primary" onclick="showAddService()">
+                                    <i class="bi bi-plus-circle me-2"></i>Tambah Layanan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="category-filter mt-3" id="categoryFilter">
+                            <button class="category-btn active" data-category="">Semua</button>
+                            <button class="category-btn" data-category="umum">Umum</button>
+                            <button class="category-btn" data-category="mesin">Mesin</button>
+                            <button class="category-btn" data-category="kelistrikan">Kelistrikan</button>
+                            <button class="category-btn" data-category="perawatan">Perawatan</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gridViewContainer" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4"></div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted">Total: <span id="totalItems">0</span> layanan</div>
+                    <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let servicesData = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let currentSearch = '';
+        let currentCategory = '';
+        let currentStatusFilter = '';
+
+        if (!authToken) window.location.href = 'login.html';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadServicesData();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('sidebarToggle').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+
+            document.getElementById('searchService').addEventListener('input', debounce((e) => {
+                currentSearch = e.target.value;
+                loadServicesData(1);
+            }, 500));
+
+            document.getElementById('filterStatus').addEventListener('change', (e) => {
+                currentStatusFilter = e.target.value;
+                loadServicesData(1);
+            });
+
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    loadServicesData(1);
+                });
+            });
+        }
+
+        async function loadServicesData(page = 1) {
+            currentPage = page;
+            let url = `${API_BASE}layanan.php?page=${page}&limit=${itemsPerPage}&active_only=false`;
+            if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
+            if (currentCategory) url += `&kategori=${encodeURIComponent(currentCategory)}`;
+            if (currentStatusFilter) url += `&status=${currentStatusFilter}`;
+
+            try {
+                const response = await fetch(url, { headers: { 'Authorization': 'Bearer ' + authToken } });
+                const result = await response.json();
+                if (result.success) {
+                    servicesData = result.data.data;
+                    document.getElementById('totalItems').textContent = result.data.pagination.total_items;
+                    renderGridView();
+                    renderPagination(result.data.pagination.total_pages);
+                }
+            } catch (error) { console.error(error); }
+        }
+
+        function renderGridView() {
+            const container = document.getElementById('gridViewContainer');
+            container.innerHTML = servicesData.map(s => `
+                <div class="col">
+                    <div class="card service-card h-100 shadow-sm border-0">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start mb-3">
+                                <div class="service-icon ${s.kategori.toLowerCase()}">
+                                    <i class="bi ${getServiceIcon(s.kategori)}"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title mb-0">${s.nama_layanan}</h5>
+                                    <small class="text-muted">${s.kode_layanan}</small>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-3">${s.deskripsi || 'Tidak ada deskripsi'}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="price-tag">Rp ${parseInt(s.harga).toLocaleString('id-ID')}</div>
+                                <span class="badge ${s.is_active ? 'status-active' : 'status-inactive'}">
+                                    ${s.is_active ? 'Aktif' : 'Nonaktif'}
+                                </span>
+                            </div>
+                            <div class="mt-3 pt-3 border-top d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-warning w-100" onclick="editService(${s.id})"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger w-100" onclick="deleteService(${s.id})"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPagination(totalPages) {
+            const pag = document.getElementById('pagination');
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="loadServicesData(${i})">${i}</a></li>`;
+            }
+            pag.innerHTML = html;
+        }
+
+        function getServiceIcon(cat) {
+            const icons = { umum: 'bi-tools', mesin: 'bi-gear', kelistrikan: 'bi-lightning', perawatan: 'bi-clock' };
+            return icons[cat.toLowerCase()] || 'bi-wrench';
+        }
+
+        function showAddService() {
+            const content = `
+                <form id="serviceForm" onsubmit="saveService(event)">
+                    <div class="mb-3"><label class="form-label">Nama Layanan</label><input type="text" name="nama_layanan" class="form-control" required></div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Kategori</label>
+                            <select name="kategori" class="form-select"><option value="umum">Umum</option><option value="mesin">Mesin</option><option value="kelistrikan">Kelistrikan</option><option value="perawatan">Perawatan</option></select>
+                        </div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Harga</label><input type="number" name="harga" class="form-control" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Deskripsi</label><textarea name="deskripsi" class="form-control"></textarea></div>
+                    <button type="submit" class="btn btn-primary w-100">Simpan</button>
+                </form>`;
+            showModal('Tambah Layanan', content);
+        }
+
+        async function saveService(e) {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(e.target));
+            const response = await fetch(API_BASE + 'layanan.php', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + authToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if ((await response.json()).success) {
+                Swal.fire('Berhasil', 'Data disimpan', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('dynamicModal')).hide();
+                loadServicesData();
+            }
+        }
+
+        async function deleteService(id) {
+            const result = await Swal.fire({ title: 'Hapus layanan?', icon: 'warning', showCancelButton: true });
+            if (result.isConfirmed) {
+                const response = await fetch(`${API_BASE}layanan.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + authToken }
+                });
+                if ((await response.json()).success) loadServicesData();
+            }
+        }
+
+        function showModal(title, content) {
+            const html = `
+                <div class="modal fade" id="dynamicModal" tabindex="-1">
+                    <div class="modal-dialog"><div class="modal-content">
+                        <div class="modal-header"><h5 class="modal-title">${title}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body">${content}</div>
+                    </div></div>
+                </div>`;
+            document.getElementById('modalContainer').innerHTML = html;
+            new bootstrap.Modal(document.getElementById('dynamicModal')).show();
+        }
+
+        function debounce(f, w) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), w); }; }
+    </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Bengkel Mobil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .login-header {
+            background: #4e73df;
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+        }
+        
+        .login-logo {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .login-body {
+            padding: 2.5rem;
+        }
+        
+        .form-control-lg {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+        
+        .btn-login {
+            background: #4e73df;
+            color: white;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            background: #2e59d9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 89, 217, 0.4);
+        }
+        
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-floating label {
+            padding-left: 0.75rem;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            z-index: 5;
+        }
+        
+        .login-footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f8f9fc;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .system-info {
+            text-align: center;
+            color: white;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+        
+        .system-info h4 {
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+        
+        @media (max-width: 576px) {
+            .login-header {
+                padding: 2rem;
+            }
+            
+            .login-body {
+                padding: 2rem;
+            }
+            
+            .login-logo {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h2>Sistem Bengkel Mobil</h2>
+                <p class="mb-0">Silakan login untuk mengakses sistem</p>
+            </div>
+            
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="form-floating">
+                        <input type="text" class="form-control form-control-lg" 
+                               id="username" placeholder="Username" required>
+                        <label for="username">
+                            <i class="bi bi-person me-2"></i>Username
+                        </label>
+                    </div>
+                    
+                    <div class="form-floating position-relative">
+                        <input type="password" class="form-control form-control-lg" 
+                               id="password" placeholder="Password" required>
+                        <label for="password">
+                            <i class="bi bi-lock me-2"></i>Password
+                        </label>
+                        <button type="button" class="password-toggle" 
+                                id="togglePassword">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember">
+                        <label class="form-check-label" for="remember">
+                            Ingat saya
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-login mb-3">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                    
+                    <div id="loginMessage" class="alert d-none mt-3"></div>
+                </form>
+            </div>
+            
+            <div class="login-footer">
+                <p class="mb-0">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Sistem Bengkel Mobil v1.0
+                </p>
+                <small>© 2024 Bengkel Jaya Motor</small>
+            </div>
+        </div>
+        
+        <div class="system-info">
+            <h4>Manajemen Bengkel Terintegrasi</h4>
+            <p>Transaksi • Stok • Layanan • Pelaporan</p>
+        </div>
+    </div>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        });
+        
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            // Validation
+            if (!username || !password) {
+                showMessage('warning', 'Harap isi username dan password');
+                return;
+            }
+            
+            // Show loading
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Memproses...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch(API_BASE + 'auth.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Save token and user data
+                    localStorage.setItem('auth_token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    // Remember username
+                    if (remember) {
+                        localStorage.setItem('remember_username', username);
+                    } else {
+                        localStorage.removeItem('remember_username');
+                    }
+                    
+                    showMessage('success', 'Login berhasil! Mengalihkan...');
+                    
+                    // Redirect to dashboard after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    showMessage('danger', data.message || 'Login gagal. Periksa kredensial Anda.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('danger', 'Koneksi gagal. Periksa jaringan Anda.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+        
+        // Show message function
+        function showMessage(type, text) {
+            const messageDiv = document.getElementById('loginMessage');
+            messageDiv.className = `alert alert-${type}`;
+            messageDiv.textContent = text;
+            messageDiv.classList.remove('d-none');
+            
+            // Auto hide success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.classList.add('d-none');
+                }, 3000);
+            }
+        }
+        
+        // Check for remembered username
+        document.addEventListener('DOMContentLoaded', function() {
+            const remembered = localStorage.getItem('remember_username');
+            if (remembered) {
+                document.getElementById('username').value = remembered;
+                document.getElementById('remember').checked = true;
+            }
+            
+            // Check if already logged in
+            const token = localStorage.getItem('auth_token');
+            if (token) {
+                window.location.href = 'dashboard.html';
+            }
+            
+            // Focus on username field
+            document.getElementById('username').focus();
+        });
+        
+        // Enter key to submit
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.type !== 'checkbox') {
+                document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .quick-action-card {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #e3e6f0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            border-color: #4e73df;
+        }
+        
+        .quick-action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;    
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem auto;
+        }
+        
+        .activity-timeline {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .activity-timeline li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+            border-left: 2px solid #e3e6f0;
+        }
+        
+        .activity-timeline li:last-child {
+            margin-bottom: 0;
+        }
+        
+        .activity-timeline li::before {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4e73df;
+        }
+        
+        .activity-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+            display: block;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar (sama seperti halaman lain) -->
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="dashboard.html">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transaksi.html">
+                            <i class="bi bi-receipt"></i> Transaksi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sparepart.html">
+                            <i class="bi bi-gear"></i> Sparepart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kendaraan.html">
+                            <i class="bi bi-truck"></i> Kendaraan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html">
+                            <i class="bi bi-list-check"></i> Layanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-bar-chart"></i> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-person-gear"></i> Pengguna
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h4 class="page-title mb-0">Dashboard</h4>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notification-badge">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-count">3</span>
+                        </div>
+                        
+                        <div class="user-profile dropdown">
+                            <div class="user-avatar" data-bs-toggle="dropdown">
+                                A
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">Administrator</div>
+                                <div class="user-role">Admin</div>
+                            </div>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Akun</h6></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action-card" onclick="window.location.href='transaksi-baru.html'">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-plus-circle"></i>
+                        </div>
+                        <h6>Transaksi Baru</h6>
+                        <p class="text-muted mb-0">Buat transaksi service baru</p>
+                    </div>
+                    
+                    <div class="quick-action-card" onclick="window.location.href='sparepart.html'">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <h6>Kelola Sparepart</h6>
+                        <p class="text-muted mb-0">Lihat dan kelola stok</p>
+                    </div>
+                    
+                    <div class="quick-action-card" onclick="window.location.href='kendaraan.html'">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h6>Data Kendaraan</h6>
+                        <p class="text-muted mb-0">Kelola data pelanggan</p>
+                    </div>
+                    
+                    <div class="quick-action-card" onclick="window.location.href='#'">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                        <h6>Laporan</h6>
+                        <p class="text-muted mb-0">Lihat laporan bulanan</p>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid (sama seperti di file lengkap) -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card primary">
+                            <div class="stat-icon">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="statToday">0</h3>
+                                    <p>Transaksi Hari Ini</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="statIncome">0</h3>
+                                    <p>Pendapatan Bulan Ini</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="bi bi-gear"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="statProcessing">0</h3>
+                                    <p>Dalam Proses</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="statLowStock">0</h3>
+                                    <p>Stok Rendah</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts and Recent Activities -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold">Pendapatan 6 Bulan Terakhir</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="incomeChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold">Status Transaksi</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Transactions and Activities -->
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0 font-weight-bold">Transaksi Terbaru</h6>
+                                <a href="transaksi.html" class="btn btn-sm btn-primary">Lihat Semua</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Kode</th>
+                                                <th>Plat</th>
+                                                <th>Status</th>
+                                                <th>Total</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentTransactions">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-5">
+                                                    <div class="spinner-border text-primary" role="status">
+                                                        <span class="visually-hidden">Loading...</span>
+                                                    </div>
+                                                    <p class="mt-2">Memuat data...</p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="m-0 font-weight-bold">Aktivitas Terakhir</h6>
+                            </div>
+                            <div class="card-body">
+                                <ul class="activity-timeline" id="activityTimeline">
+                                    <li>
+                                        <strong>Sistem diinisialisasi</strong>
+                                        <span class="activity-time">Hari ini, 08:00</span>
+                                    </li>
+                                    <li>
+                                        <strong>Transaksi TRX-001 dibuat</strong>
+                                        <span class="activity-time">Hari ini, 09:30</span>
+                                    </li>
+                                    <li>
+                                        <strong>Stok oli diperbarui</strong>
+                                        <span class="activity-time">Kemarin, 14:20</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        
+        // Check authentication
+        if (!authToken) {
+            window.location.href = 'login.html';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            setupEventListeners();
+        });
+        
+        function setupEventListeners() {
+            // Sidebar toggle
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+        
+        async function loadDashboardData() {
+            try {
+                const response = await fetch(API_BASE + 'dashboard.php', {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboardStats(data.data);
+                    renderRecentTransactions(data.data.recent_transactions);
+                    renderCharts(data.data);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showError('Gagal memuat data dashboard');
+            }
+        }
+        
+        function updateDashboardStats(data) {
+            const stats = data.stats;
+            
+            document.getElementById('statToday').textContent = stats.transaksi_hari_ini || 0;
+            document.getElementById('statIncome').textContent = `Rp ${formatNumber(stats.pendapatan_bulan_ini || 0)}`;
+            document.getElementById('statProcessing').textContent = stats.transaksi_diproses || 0;
+            document.getElementById('statLowStock').textContent = stats.sparepart_stok_rendah || 0;
+        }
+        
+        function renderRecentTransactions(transactions) {
+            const tbody = document.getElementById('recentTransactions');
+            
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-3">Tidak ada transaksi terbaru</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = transactions.map(transaction => `
+                <tr>
+                    <td>${transaction.kode_transaksi}</td>
+                    <td>${transaction.nomor_plat || '-'}</td>
+                    <td>
+                        <span class="badge ${getStatusBadgeClass(transaction.status)}">
+                            ${transaction.status}
+                        </span>
+                    </td>
+                    <td>Rp ${formatNumber(transaction.total_bayar || 0)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-info" onclick="viewTransactionFromDashboard(${transaction.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderCharts(data) {
+            // Income Chart
+            const incomeCtx = document.getElementById('incomeChart').getContext('2d');
+            const months = data.monthly_data.map(d => {
+                const [year, month] = d.bulan.split('-');
+                return new Date(year, month-1).toLocaleDateString('id-ID', { month: 'short' });
+            });
+            const incomes = data.monthly_data.map(d => d.pendapatan || 0);
+            
+            new Chart(incomeCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Pendapatan',
+                        data: incomes,
+                        borderColor: '#4e73df',
+                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return 'Rp ' + formatNumber(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            const statusData = {
+                labels: ['Selesai', 'Proses', 'Menunggu'],
+                datasets: [{
+                    data: [
+                        data.stats.transaksi_selesai_hari_ini || 0,
+                        data.stats.transaksi_diproses || 0,
+                        data.stats.transaksi_menunggu || 0
+                    ],
+                    backgroundColor: ['#1cc88a', '#36b9cc', '#f6c23e'],
+                    hoverOffset: 4
+                }]
+            };
+            
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: statusData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Helper functions
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'menunggu': return 'bg-warning';
+                case 'diproses': return 'bg-info';
+                case 'selesai': return 'bg-success';
+                case 'dibatalkan': return 'bg-danger';
+                case 'sudah_bayar': return 'bg-primary';
+                default: return 'bg-secondary';
+            }
+        }
+        
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+        
+        function viewTransactionFromDashboard(id) {
+            // Store transaction ID and redirect to transactions page
+            localStorage.setItem('viewTransactionId', id);
+            window.location.href = 'transaksi.html';
+        }
+        
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message
+            });
+        }
+    </script>
+</body>
+</html>

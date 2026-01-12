@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kendaraan - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .vehicle-type-badge {
+            font-size: 0.75rem;
+            padding: 0.25em 0.6em;
+        }
+        
+        .vehicle-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .vehicle-icon.mobil {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .vehicle-icon.motor {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .vehicle-icon.truk {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .vehicle-icon.lainnya {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .customer-info {
+            font-size: 0.85rem;
+        }
+        
+        /* New styles */
+        .vehicle-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        .status-available { background-color: #28a745; }
+        .status-in_service { background-color: #ffc107; }
+        .status-scheduled { background-color: #17a2b8; }
+        .status-idle { background-color: #6c757d; }
+        
+        .table-row-selectable:hover {
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+        
+        .modal-lg-custom {
+            max-width: 900px;
+        }
+        
+        .export-buttons {
+            gap: 0.5rem;
+        }
+        
+        .export-buttons .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .skeleton-text {
+            height: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .vehicle-info {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+            
+            .vehicle-info .vehicle-icon {
+                margin-bottom: 0.5rem;
+            }
+            
+            .btn-group-sm {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            .no-print, .btn, .action-column {
+                display: none !important;
+            }
+            
+            .table th, .table td {
+                border: 1px solid #ddd !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transaksi.html">
+                            <i class="bi bi-receipt"></i> Transaksi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sparepart.html">
+                            <i class="bi bi-gear"></i> Sparepart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="kendaraan.html">
+                            <i class="bi bi-truck"></i> Kendaraan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html">
+                            <i class="bi bi-list-check"></i> Layanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pelanggan.html">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="laporan.html">
+                            <i class="bi bi-bar-chart"></i> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pengguna.html">
+                            <i class="bi bi-person-gear"></i> Pengguna
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h4 class="page-title mb-0">Manajemen Kendaraan</h4>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notification-badge" id="notificationBadge">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-count">3</span>
+                        </div>
+                        
+                        <div class="user-profile dropdown">
+                            <div class="user-avatar" data-bs-toggle="dropdown" id="userAvatar">
+                                A
+                            </div>
+                            <div class="user-info d-none d-md-block">
+                                <div class="user-name" id="userName">Administrator</div>
+                                <div class="user-role" id="userRole">Admin</div>
+                            </div>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Akun</h6></li>
+                                <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="pengaturan.html"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Quick Stats -->
+                <div class="row mb-4" id="statsContainer">
+                    <div class="col-md-3">
+                        <div class="stat-card primary">
+                            <div class="stat-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalVehicles">0</h3>
+                                    <p>Total Kendaraan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="bi bi-car-front"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalMobil">0</h3>
+                                    <p>Mobil</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="bi bi-bicycle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalMotor">0</h3>
+                                    <p>Motor</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="bi bi-truck-flatbed"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalTruk">0</h3>
+                                    <p>Truk/Lainnya</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Bar -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="search-box flex-grow-1" style="min-width: 200px;">
+                                        <i class="bi bi-search"></i>
+                                        <input type="text" class="form-control" id="searchVehicle" 
+                                               placeholder="Cari nomor plat atau pemilik...">
+                                    </div>
+                                    <select class="form-select" id="filterType" style="width: 150px;">
+                                        <option value="">Semua Jenis</option>
+                                        <option value="mobil">Mobil</option>
+                                        <option value="motor">Motor</option>
+                                        <option value="truk">Truk</option>
+                                        <option value="lainnya">Lainnya</option>
+                                    </select>
+                                    <select class="form-select" id="filterStatus" style="width: 150px;">
+                                        <option value="">Semua Status</option>
+                                        <option value="available">Tersedia</option>
+                                        <option value="in_service">Dalam Perbaikan</option>
+                                        <option value="scheduled">Terjadwal</option>
+                                        <option value="idle">Tidak Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end mt-3 mt-md-0">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <div class="btn-group export-buttons">
+                                        <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                            <i class="bi bi-download"></i>
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="exportData('excel')"><i class="bi bi-file-earmark-excel me-2"></i>Excel</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportData('pdf')"><i class="bi bi-file-earmark-pdf me-2"></i>PDF</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="printTable()"><i class="bi bi-printer me-2"></i>Print</a></li>
+                                        </ul>
+                                    </div>
+                                    <button class="btn btn-primary" onclick="showAddKendaraan()">
+                                        <i class="bi bi-plus-circle me-2"></i>Tambah Kendaraan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Kendaraan Table -->
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="kendaraanTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="50">#</th>
+                                        <th>Kendaraan</th>
+                                        <th>Nomor Plat</th>
+                                        <th>Merk/Model</th>
+                                        <th>Tahun</th>
+                                        <th>Pemilik</th>
+                                        <th>Terakhir Service</th>
+                                        <th width="120" class="no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kendaraanTableBody">
+                                    <!-- Data akan dimuat di sini -->
+                                    <tr id="loadingRow">
+                                        <td colspan="8" class="text-center py-5">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Memuat data kendaraan...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted">
+                                Menampilkan <span id="startItem">0</span>-<span id="endItem">0</span> dari 
+                                <span id="totalItems">0</span> kendaraan
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0" id="pagination">
+                                    <!-- Pagination will be inserted here -->
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        // ========== KONFIGURASI ==========
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let userData = JSON.parse(localStorage.getItem('user_data') || '{}');
+        let kendaraanData = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let totalPages = 1;
+        let totalItems = 0;
+        let currentSearch = '';
+        let currentTypeFilter = '';
+        let currentStatusFilter = '';
+        
+        // ========== INISIALISASI ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cek autentikasi
+            if (!authToken) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Set user info
+            updateUserInfo();
+            
+            // Load data kendaraan
+            loadKendaraanData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Load notification count
+            loadNotificationCount();
+        });
+        
+        // ========== FUNGSI UTILITAS ==========
+        
+        function updateUserInfo() {
+            if (userData) {
+                const userNameEl = document.getElementById('userName');
+                const userRoleEl = document.getElementById('userRole');
+                const userAvatarEl = document.getElementById('userAvatar');
+                
+                if (userNameEl && userData.nama) {
+                    userNameEl.textContent = userData.nama;
+                }
+                
+                if (userRoleEl && userData.role) {
+                    userRoleEl.textContent = userData.role.charAt(0).toUpperCase() + userData.role.slice(1);
+                }
+                
+                if (userAvatarEl && userData.nama) {
+                    userAvatarEl.textContent = userData.nama.charAt(0).toUpperCase();
+                }
+            }
+        }
+        
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch(`${API_BASE}notifications/count`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        const count = data.data.count || 0;
+                        const badge = document.querySelector('.notification-count');
+                        if (badge) {
+                            badge.textContent = count;
+                            badge.style.display = count > 0 ? 'flex' : 'none';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+        
+        function setupEventListeners() {
+            // Search input dengan debounce
+            const searchInput = document.getElementById('searchVehicle');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce(function(e) {
+                    currentSearch = e.target.value.trim();
+                    loadKendaraanData(1);
+                }, 500));
+            }
+            
+            // Filter select
+            document.getElementById('filterType').addEventListener('change', function(e) {
+                currentTypeFilter = e.target.value;
+                loadKendaraanData(1);
+            });
+            
+            document.getElementById('filterStatus').addEventListener('change', function(e) {
+                currentStatusFilter = e.target.value;
+                loadKendaraanData(1);
+            });
+            
+            // Sidebar toggle
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Ctrl + F untuk fokus search
+                if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                    e.preventDefault();
+                    if (searchInput) searchInput.focus();
+                }
+                
+                // Ctrl + N untuk tambah kendaraan
+                if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                    e.preventDefault();
+                    showAddKendaraan();
+                }
+                
+                // Escape untuk clear search
+                if (e.key === 'Escape' && searchInput) {
+                    searchInput.value = '';
+                    currentSearch = '';
+                    loadKendaraanData(1);
+                }
+            });
+        }
+        
+        // ========== FUNGSI DATA KENDARAAN ==========
+        
+        async function loadKendaraanData(page = 1) {
+            try {
+                showLoading(true);
+                currentPage = page;
+                
+                let url = `${API_BASE}kendaraan.php?page=${page}&limit=${itemsPerPage}`;
+                
+                if (currentSearch) {
+                    url += `&search=${encodeURIComponent(currentSearch)}`;
+                }
+                
+                if (currentTypeFilter) {
+                    url += `&jenis=${encodeURIComponent(currentTypeFilter)}`;
+                }
+                
+                if (currentStatusFilter) {
+                    url += `&status=${encodeURIComponent(currentStatusFilter)}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        logout();
+                        return;
+                    }
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    kendaraanData = data.data.data || [];
+                    currentPage = data.data.pagination.page || 1;
+                    totalPages = data.data.pagination.total_pages || 1;
+                    totalItems = data.data.pagination.total_items || 0;
+                    
+                    // Update statistics
+                    updateStatistics();
+                    
+                    // Render table
+                    renderKendaraanTable();
+                    
+                    // Update pagination
+                    updatePagination();
+                    
+                    // Update counters
+                    updateCounters();
+                } else {
+                    throw new Error(data.message || 'Gagal memuat data');
+                }
+            } catch (error) {
+                console.error('Error loading kendaraan:', error);
+                showError('Gagal memuat data kendaraan: ' + error.message);
+                showEmptyState('Gagal memuat data. Silakan coba lagi.');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function showLoading(show) {
+            const tbody = document.getElementById('kendaraanTableBody');
+            const loadingRow = document.getElementById('loadingRow');
+            
+            if (show) {
+                tbody.innerHTML = `
+                    <tr id="loadingRow">
+                        <td colspan="8" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Memuat data kendaraan...</p>
+                        </td>
+                    </tr>
+                `;
+            } else if (loadingRow) {
+                loadingRow.remove();
+            }
+        }
+        
+        function showEmptyState(message = 'Tidak ada data ditemukan') {
+            const tbody = document.getElementById('kendaraanTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+                        <i class="bi bi-truck display-4 text-muted"></i>
+                        <p class="mt-3">${message}</p>
+                        <div class="mt-3">
+                            ${currentSearch || currentTypeFilter || currentStatusFilter ? 
+                                `<button class="btn btn-outline-secondary me-2" onclick="resetFilters()">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filter
+                                </button>` 
+                                : ''}
+                            <button class="btn btn-primary" onclick="showAddKendaraan()">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Kendaraan
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        function resetFilters() {
+            document.getElementById('searchVehicle').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterStatus').value = '';
+            currentSearch = '';
+            currentTypeFilter = '';
+            currentStatusFilter = '';
+            loadKendaraanData();
+        }
+        
+        function updateStatistics() {
+            const totalVehicles = totalItems;
+            const totalMobil = kendaraanData.filter(v => v.jenis_kendaraan === 'mobil').length;
+            const totalMotor = kendaraanData.filter(v => v.jenis_kendaraan === 'motor').length;
+            const totalTruk = kendaraanData.filter(v => v.jenis_kendaraan === 'truk' || v.jenis_kendaraan === 'lainnya').length;
+            
+            document.getElementById('totalVehicles').textContent = formatNumber(totalVehicles);
+            document.getElementById('totalMobil').textContent = formatNumber(totalMobil);
+            document.getElementById('totalMotor').textContent = formatNumber(totalMotor);
+            document.getElementById('totalTruk').textContent = formatNumber(totalTruk);
+        }
+        
+        function updateCounters() {
+            const startItem = ((currentPage - 1) * itemsPerPage) + 1;
+            const endItem = Math.min(startItem + kendaraanData.length - 1, totalItems);
+            
+            document.getElementById('startItem').textContent = formatNumber(startItem);
+            document.getElementById('endItem').textContent = formatNumber(endItem);
+            document.getElementById('totalItems').textContent = formatNumber(totalItems);
+        }
+        
+        function renderKendaraanTable() {
+            const tbody = document.getElementById('kendaraanTableBody');
+            
+            if (kendaraanData.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            tbody.innerHTML = kendaraanData.map((vehicle, index) => `
+                <tr class="table-row-selectable" onclick="viewKendaraan(${vehicle.id})">
+                    <td>${((currentPage - 1) * itemsPerPage) + index + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3 vehicle-info">
+                            <div class="vehicle-icon ${vehicle.jenis_kendaraan}">
+                                <i class="bi ${getVehicleIcon(vehicle.jenis_kendaraan)}"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold d-flex align-items-center">
+                                    ${vehicle.merk} ${vehicle.model}
+                                    ${vehicle.status ? 
+                                        `<span class="vehicle-status-dot status-${vehicle.status} ms-2"></span>` 
+                                        : ''}
+                                </div>
+                                <small class="text-muted">${vehicle.warna || ''}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-dark">${vehicle.nomor_plat}</span>
+                        ${vehicle.nomor_rangka ? 
+                            `<div><small class="text-muted" title="Nomor Rangka">R: ${vehicle.nomor_rangka}</small></div>` 
+                            : ''}
+                        ${vehicle.nomor_mesin ? 
+                            `<div><small class="text-muted" title="Nomor Mesin">M: ${vehicle.nomor_mesin}</small></div>` 
+                            : ''}
+                    </td>
+                    <td>
+                        <div>${vehicle.merk}</div>
+                        <div class="text-muted">${vehicle.model || '-'}</div>
+                    </td>
+                    <td>
+                        ${vehicle.tahun ? 
+                            `<span class="badge bg-info">${vehicle.tahun}</span>` 
+                            : '<span class="badge bg-secondary">-</span>'}
+                        <div class="mt-1">
+                            <small class="text-muted">${vehicle.kilometer_terakhir ? 
+                                formatNumber(vehicle.kilometer_terakhir) + ' km' 
+                                : '-'}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="customer-info">
+                            <div class="fw-semibold">${vehicle.nama_pelanggan || 'Tanpa pemilik'}</div>
+                            ${vehicle.telepon ? 
+                                `<div><i class="bi bi-telephone me-1"></i>${vehicle.telepon}</div>` 
+                                : ''}
+                            ${vehicle.alamat ? 
+                                `<div class="text-truncate" style="max-width: 150px;" 
+                                      data-bs-toggle="tooltip" 
+                                      title="${vehicle.alamat}">
+                                    <i class="bi bi-geo-alt me-1"></i>${vehicle.alamat}
+                                </div>` 
+                                : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div>
+                            ${vehicle.last_service_date ? 
+                                `<span class="badge bg-success">${formatDate(vehicle.last_service_date)}</span>` 
+                                : '<span class="badge bg-secondary">Belum</span>'}
+                        </div>
+                        <div class="text-muted small">
+                            ${vehicle.next_service_km ? 
+                                `Service berikutnya: ${formatNumber(vehicle.next_service_km)} km` 
+                                : ''}
+                        </div>
+                    </td>
+                    <td class="no-print">
+                        <div class="btn-group btn-group-sm" onclick="event.stopPropagation()">
+                            <button class="btn btn-outline-info" onclick="viewKendaraan(${vehicle.id})" 
+                                    title="Detail" data-bs-toggle="tooltip">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editKendaraan(${vehicle.id})" 
+                                    title="Edit" data-bs-toggle="tooltip">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteKendaraan(${vehicle.id})" 
+                                    title="Hapus" data-bs-toggle="tooltip">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Initialize tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+        
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHtml = '';
+            
+            // Previous button
+            paginationHtml += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})" aria-label="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+            
+            // Page numbers
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHtml += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `;
+            }
+            
+            // Next button
+            paginationHtml += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})" aria-label="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+            
+            pagination.innerHTML = paginationHtml;
+        }
+        
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            loadKendaraanData(page);
+        }
+        
+        // ========== FUNGSI CRUD KENDARAAN ==========
+        
+        function showAddKendaraan() {
+            const modalContent = `
+                <form id="addKendaraanForm" onsubmit="saveKendaraan(event)" novalidate>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nomor Plat <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="nomor_plat" 
+                                       placeholder="Contoh: B 1234 ABC" required
+                                       pattern="[A-Za-z0-9\s]+"
+                                       title="Hanya huruf, angka, dan spasi">
+                                <div class="invalid-feedback">
+                                    Nomor plat wajib diisi
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Merk <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="merk" 
+                                       placeholder="Contoh: Toyota" required>
+                                <div class="invalid-feedback">
+                                    Merk kendaraan wajib diisi
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Model <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="model" 
+                                       placeholder="Contoh: Avanza" required>
+                                <div class="invalid-feedback">
+                                    Model kendaraan wajib diisi
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tahun</label>
+                                <input type="number" class="form-control" name="tahun" 
+                                       min="1900" max="${new Date().getFullYear() + 1}"
+                                       placeholder="Contoh: 2020">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jenis Kendaraan</label>
+                                <select class="form-select" name="jenis_kendaraan" required>
+                                    <option value="mobil">Mobil</option>
+                                    <option value="motor">Motor</option>
+                                    <option value="truk">Truk</option>
+                                    <option value="lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Warna</label>
+                                <input type="text" class="form-control" name="warna" placeholder="Contoh: Hitam">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nomor Rangka (VIN)</label>
+                                <input type="text" class="form-control" name="nomor_rangka" 
+                                       placeholder="17 digit VIN">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nomor Mesin</label>
+                                <input type="text" class="form-control" name="nomor_mesin">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Kilometer Terakhir</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="kilometer_terakhir" 
+                                           min="0" placeholder="Dalam kilometer">
+                                    <span class="input-group-text">km</span>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Status Kendaraan</label>
+                                <select class="form-select" name="status">
+                                    <option value="available">Tersedia</option>
+                                    <option value="in_service">Dalam Perbaikan</option>
+                                    <option value="scheduled">Terjadwal</option>
+                                    <option value="idle">Tidak Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Pemilik (Pelanggan)</label>
+                                <select class="form-select" name="pelanggan_id" id="pelangganSelect">
+                                    <option value="">Pilih Pelanggan</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tanggal Pembelian</label>
+                                <input type="date" class="form-control" name="purchase_date">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Catatan</label>
+                        <textarea class="form-control" name="catatan" rows="2" 
+                                  placeholder="Catatan tambahan tentang kendaraan"></textarea>
+                    </div>
+                    
+                    <div class="text-end mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-save me-1"></i>Simpan
+                        </button>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Tambah Kendaraan Baru', modalContent, 'modal-lg-custom');
+            
+            // Load pelanggan data
+            loadPelangganForSelect('pelangganSelect');
+        }
+        
+        async function saveKendaraan(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const submitBtn = form.querySelector('#submitBtn');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            try {
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Menyimpan...';
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+                
+                // Konversi tipe data
+                if (data.tahun) data.tahun = parseInt(data.tahun);
+                if (data.kilometer_terakhir) data.kilometer_terakhir = parseInt(data.kilometer_terakhir);
+                if (data.pelanggan_id) data.pelanggan_id = parseInt(data.pelanggan_id);
+                
+                // Hapus field kosong
+                Object.keys(data).forEach(key => {
+                    if (data[key] === '') delete data[key];
+                });
+                
+                const response = await fetch(API_BASE + 'kendaraan.php', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Kendaraan berhasil ditambahkan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    if (modal) modal.hide();
+                    
+                    // Reload data
+                    loadKendaraanData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menambahkan kendaraan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving kendaraan:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menyimpan data'
+                });
+            } finally {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        }
+        
+        async function viewKendaraan(id) {
+            try {
+                const response = await fetch(API_BASE + `kendaraan.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const vehicle = result.data;
+                    
+                    const modalContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Nomor Plat:</th>
+                                        <td>
+                                            <span class="badge bg-secondary">${vehicle.nomor_plat}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Merk/Model:</th>
+                                        <td>${vehicle.merk} ${vehicle.model}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Tahun:</th>
+                                        <td>${vehicle.tahun || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Warna:</th>
+                                        <td>${vehicle.warna || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Jenis:</th>
+                                        <td>
+                                            <span class="badge bg-info">${vehicle.jenis_kendaraan}</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Status:</th>
+                                        <td>
+                                            <span class="vehicle-status-dot status-${vehicle.status || 'available'}"></span>
+                                            ${getStatusText(vehicle.status)}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Nomor Rangka:</th>
+                                        <td>${vehicle.nomor_rangka || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Nomor Mesin:</th>
+                                        <td>${vehicle.nomor_mesin || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Kilometer:</th>
+                                        <td>${vehicle.kilometer_terakhir ? formatNumber(vehicle.kilometer_terakhir) + ' km' : '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Terakhir Service:</th>
+                                        <td>${vehicle.last_service_date ? formatDateTime(vehicle.last_service_date) : 'Belum ada'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Tanggal Input:</th>
+                                        <td>${formatDateTime(vehicle.created_at)}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        ${vehicle.catatan ? `
+                            <div class="mt-3">
+                                <h6>Catatan</h6>
+                                <div class="alert alert-light">${vehicle.catatan}</div>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="mt-4">
+                            <h6>Informasi Pemilik</h6>
+                            ${vehicle.nama_pelanggan ? `
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-1">${vehicle.nama_pelanggan}</h6>
+                                                ${vehicle.telepon ? `<p class="mb-1"><i class="bi bi-telephone me-2"></i>${vehicle.telepon}</p>` : ''}
+                                                ${vehicle.alamat ? `<p class="mb-0 text-muted"><i class="bi bi-geo-alt me-2"></i>${vehicle.alamat}</p>` : ''}
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewPelanggan(${vehicle.pelanggan_id})">
+                                                <i class="bi bi-person"></i> Profil
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Kendaraan ini belum memiliki pemilik yang terdaftar
+                                </div>
+                            `}
+                        </div>
+                        
+                        <div class="text-end mt-4">
+                            <button class="btn btn-warning" onclick="editKendaraan(${vehicle.id})">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </button>
+                            <button class="btn btn-primary" onclick="createTransactionForVehicle(${vehicle.id})">
+                                <i class="bi bi-plus-circle me-1"></i>Buat Transaksi
+                            </button>
+                        </div>
+                    `;
+                    
+                    showModal(`Detail: ${vehicle.nomor_plat}`, modalContent, 'modal-lg-custom');
+                }
+            } catch (error) {
+                console.error('Error viewing kendaraan:', error);
+                showError('Gagal memuat detail kendaraan');
+            }
+        }
+        
+        async function editKendaraan(id) {
+            try {
+                const response = await fetch(API_BASE + `kendaraan.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const vehicle = result.data;
+                    
+                    const modalContent = `
+                        <form id="editKendaraanForm" onsubmit="updateKendaraan(event, ${id})" novalidate>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nomor Plat <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="nomor_plat" 
+                                               value="${vehicle.nomor_plat}" required>
+                                        <div class="invalid-feedback">
+                                            Nomor plat wajib diisi
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Merk <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="merk" 
+                                               value="${vehicle.merk}" required>
+                                        <div class="invalid-feedback">
+                                            Merk kendaraan wajib diisi
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Model <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="model" 
+                                               value="${vehicle.model}" required>
+                                        <div class="invalid-feedback">
+                                            Model kendaraan wajib diisi
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tahun</label>
+                                        <input type="number" class="form-control" name="tahun" 
+                                               value="${vehicle.tahun || ''}" min="1900" max="${new Date().getFullYear() + 1}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Jenis Kendaraan</label>
+                                        <select class="form-select" name="jenis_kendaraan" required>
+                                            <option value="mobil" ${vehicle.jenis_kendaraan === 'mobil' ? 'selected' : ''}>Mobil</option>
+                                            <option value="motor" ${vehicle.jenis_kendaraan === 'motor' ? 'selected' : ''}>Motor</option>
+                                            <option value="truk" ${vehicle.jenis_kendaraan === 'truk' ? 'selected' : ''}>Truk</option>
+                                            <option value="lainnya" ${vehicle.jenis_kendaraan === 'lainnya' ? 'selected' : ''}>Lainnya</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Warna</label>
+                                        <input type="text" class="form-control" name="warna" 
+                                               value="${vehicle.warna || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nomor Rangka (VIN)</label>
+                                        <input type="text" class="form-control" name="nomor_rangka" 
+                                               value="${vehicle.nomor_rangka || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nomor Mesin</label>
+                                        <input type="text" class="form-control" name="nomor_mesin" 
+                                               value="${vehicle.nomor_mesin || ''}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Kilometer Terakhir</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" name="kilometer_terakhir" 
+                                                   value="${vehicle.kilometer_terakhir || ''}" min="0">
+                                            <span class="input-group-text">km</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Status Kendaraan</label>
+                                        <select class="form-select" name="status">
+                                            <option value="available" ${vehicle.status === 'available' ? 'selected' : ''}>Tersedia</option>
+                                            <option value="in_service" ${vehicle.status === 'in_service' ? 'selected' : ''}>Dalam Perbaikan</option>
+                                            <option value="scheduled" ${vehicle.status === 'scheduled' ? 'selected' : ''}>Terjadwal</option>
+                                            <option value="idle" ${vehicle.status === 'idle' ? 'selected' : ''}>Tidak Aktif</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Pemilik (Pelanggan)</label>
+                                        <select class="form-select" name="pelanggan_id" id="editPelangganSelect">
+                                            <option value="">Pilih Pelanggan</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tanggal Pembelian</label>
+                                        <input type="date" class="form-control" name="purchase_date" 
+                                               value="${vehicle.purchase_date ? vehicle.purchase_date.split('T')[0] : ''}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Catatan</label>
+                                <textarea class="form-control" name="catatan" rows="2">${vehicle.catatan || ''}</textarea>
+                            </div>
+                            
+                            <div class="text-end mt-3">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>Update
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                    
+                    showModal(`Edit: ${vehicle.nomor_plat}`, modalContent, 'modal-lg-custom');
+                    
+                    // Load pelanggan data with current selection
+                    loadPelangganForSelect('editPelangganSelect', vehicle.pelanggan_id);
+                }
+            } catch (error) {
+                console.error('Error editing kendaraan:', error);
+                showError('Gagal memuat data untuk edit');
+            }
+        }
+        
+        async function updateKendaraan(event, id) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            try {
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Mengupdate...';
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+                
+                // Konversi tipe data
+                if (data.tahun) data.tahun = parseInt(data.tahun);
+                if (data.kilometer_terakhir) data.kilometer_terakhir = parseInt(data.kilometer_terakhir);
+                if (data.pelanggan_id) data.pelanggan_id = parseInt(data.pelanggan_id);
+                
+                // Hapus field kosong
+                Object.keys(data).forEach(key => {
+                    if (data[key] === '') delete data[key];
+                });
+                
+                const response = await fetch(API_BASE + `kendaraan.php?id=${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Kendaraan berhasil diupdate',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    if (modal) modal.hide();
+                    
+                    // Reload data
+                    loadKendaraanData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal mengupdate kendaraan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error updating kendaraan:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat mengupdate'
+                });
+            } finally {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        }
+        
+        async function deleteKendaraan(id) {
+            const confirm = await Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: 'Apakah Anda yakin ingin menghapus kendaraan ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                focusCancel: true
+            });
+            
+            if (!confirm.isConfirmed) return;
+            
+            try {
+                const response = await fetch(API_BASE + `kendaraan.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Kendaraan berhasil dihapus',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Reload data
+                    loadKendaraanData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menghapus kendaraan'
+                    });
+                }
+            } catch (error) {
+                console.error('Error deleting kendaraan:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menghapus'
+                });
+            }
+        }
+        
+        // ========== FUNGSI BANTUAN ==========
+        
+        function getVehicleIcon(type) {
+            switch(type) {
+                case 'mobil': return 'bi-car-front';
+                case 'motor': return 'bi-bicycle';
+                case 'truk': return 'bi-truck';
+                default: return 'bi-truck';
+            }
+        }
+        
+        function getStatusText(status) {
+            switch(status) {
+                case 'available': return 'Tersedia';
+                case 'in_service': return 'Dalam Perbaikan';
+                case 'scheduled': return 'Terjadwal';
+                case 'idle': return 'Tidak Aktif';
+                default: return 'Tersedia';
+            }
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+        
+        function formatDateTime(dateString) {
+            if (!dateString) return '-';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+        
+        function formatNumber(num) {
+            if (num === undefined || num === null) return '0';
+            return num.toLocaleString('id-ID');
+        }
+        
+        function debounce(func, wait, immediate = false) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    if (!immediate) func(...args);
+                };
+                
+                const callNow = immediate && !timeout;
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+                
+                if (callNow) func(...args);
+            };
+        }
+        
+        async function loadPelangganForSelect(selectId, selectedId = null) {
+            try {
+                const response = await fetch(`${API_BASE}pelanggan.php`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.success && data.data) {
+                        const select = document.getElementById(selectId);
+                        if (select) {
+                            // Clear existing options except first one
+                            while (select.options.length > 1) {
+                                select.remove(1);
+                            }
+                            
+                            // Add options
+                            data.data.forEach(pelanggan => {
+                                const option = document.createElement('option');
+                                option.value = pelanggan.id;
+                                option.textContent = `${pelanggan.nama} (${pelanggan.telepon || 'No Telp'})`;
+                                if (pelanggan.id == selectedId) {
+                                    option.selected = true;
+                                }
+                                select.appendChild(option);
+                            });
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading pelanggan:', error);
+            }
+        }
+        
+        function viewPelanggan(id) {
+            // Ini akan membuka modal dengan detail pelanggan
+            showModal('Detail Pelanggan', 
+                `<div class="text-center py-4">
+                    <p>Loading detail pelanggan...</p>
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>`,
+                'modal-md'
+            );
+            
+            // Implementasi lengkap memerlukan API untuk mengambil data pelanggan
+            setTimeout(() => {
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Fitur Detail Pelanggan',
+                    text: 'Fitur ini memerlukan implementasi API pelanggan yang lengkap',
+                    confirmButtonText: 'Mengerti'
+                });
+            }, 1000);
+        }
+        
+        function createTransactionForVehicle(vehicleId) {
+            // Simpan ID kendaraan di localStorage
+            localStorage.setItem('selectedVehicleId', vehicleId);
+            // Redirect ke halaman transaksi
+            window.location.href = 'transaksi.html';
+        }
+        
+        function showModal(title, content, size = '') {
+            // Remove existing modal
+            const existingModal = document.getElementById('dynamicModal');
+            if (existingModal) {
+                const modal = bootstrap.Modal.getInstance(existingModal);
+                if (modal) modal.dispose();
+                existingModal.remove();
+            }
+            
+            const modalHtml = `
+                <div class="modal fade" id="dynamicModal" tabindex="-1" data-bs-backdrop="static">
+                    <div class="modal-dialog ${size}">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" 
+                                        aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalContainer').innerHTML = modalHtml;
+            const modalElement = document.getElementById('dynamicModal');
+            const modal = new bootstrap.Modal(modalElement);
+            
+            // Setup form validation
+            modalElement.addEventListener('shown.bs.modal', function() {
+                const forms = this.querySelectorAll('form');
+                forms.forEach(form => {
+                    form.addEventListener('submit', function(event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            });
+            
+            // Cleanup after hide
+            modalElement.addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+            
+            modal.show();
+        }
+        
+        function showError(message, title = 'Error') {
+            Swal.fire({
+                icon: 'error',
+                title: title,
+                text: message,
+                confirmButtonText: 'OK',
+                showCloseButton: true
+            });
+        }
+        
+        function logout() {
+            Swal.fire({
+                title: 'Konfirmasi Logout',
+                text: 'Apakah Anda yakin ingin logout?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    localStorage.clear();
+                    window.location.href = 'login.html';
+                }
+            });
+        }
+        
+        // ========== FUNGSI EKSPOR & PRINT ==========
+        
+        function exportData(format) {
+            if (kendaraanData.length === 0) {
+                showError('Tidak ada data untuk diekspor');
+                return;
+            }
+            
+            Swal.fire({
+                title: 'Mempersiapkan Ekspor',
+                text: `Menyiapkan data untuk diekspor ke ${format.toUpperCase()}...`,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Ekspor',
+                cancelButtonText: 'Batal',
+                showLoaderOnConfirm: true,
+                preConfirm: async () => {
+                    try {
+                        const params = new URLSearchParams({
+                            type: 'kendaraan',
+                            format: format,
+                            search: currentSearch || '',
+                            jenis: currentTypeFilter || '',
+                            status: currentStatusFilter || '',
+                            page: currentPage,
+                            limit: itemsPerPage
+                        });
+                        
+                        const response = await fetch(`${API_BASE}export.php?${params.toString()}`, {
+                            headers: {
+                                'Authorization': 'Bearer ' + authToken
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            const filename = `kendaraan_${new Date().toISOString().split('T')[0]}.${format}`;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            a.remove();
+                            
+                            return { success: true };
+                        } else {
+                            throw new Error('Gagal mengekspor data');
+                        }
+                    } catch (error) {
+                        Swal.showValidationMessage(`Ekspor gagal: ${error.message}`);
+                    }
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                if (result.isConfirmed && result.value.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: `Data berhasil diekspor ke ${format.toUpperCase()}`,
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+        
+        function printTable() {
+            // Clone the table
+            const originalTable = document.getElementById('kendaraanTable');
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Daftar Kendaraan - ${new Date().toLocaleDateString('id-ID')}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { text-align: center; margin-bottom: 20px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .text-center { text-align: center; }
+                        .text-right { text-align: right; }
+                        .no-print { display: none; }
+                        @media print {
+                            @page { margin: 0.5in; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>Daftar Kendaraan</h1>
+                    <p>Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')} ${new Date().toLocaleTimeString('id-ID')}</p>
+                    <p>Filter: ${getFilterSummary()}</p>
+            `);
+            
+            // Create print table without action buttons
+            const printTable = originalTable.cloneNode(true);
+            const actionColumn = printTable.querySelectorAll('th:last-child, td:last-child');
+            actionColumn.forEach(el => el.remove());
+            
+            printWindow.document.write(printTable.outerHTML);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 250);
+        }
+        
+        function getFilterSummary() {
+            const filters = [];
+            
+            if (currentSearch) filters.push(`Pencarian: "${currentSearch}"`);
+            if (currentTypeFilter) filters.push(`Jenis: ${currentTypeFilter}`);
+            if (currentStatusFilter) filters.push(`Status: ${getStatusText(currentStatusFilter)}`);
+            
+            return filters.length > 0 ? filters.join(', ') : 'Semua Data';
+        }
+    </script>
+</body>
+</html>

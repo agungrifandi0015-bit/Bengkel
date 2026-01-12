@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengguna - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .user-avatar-large {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        
+        .role-badge {
+            font-size: 0.75rem;
+            padding: 0.25em 0.6em;
+        }
+        
+        .role-admin {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .role-mekanik {
+            background-color: #0dcaf0;
+            color: white;
+        }
+        
+        .role-kasir {
+            background-color: #198754;
+            color: white;
+        }
+        
+        .role-pelanggan {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .status-active {
+            color: #198754;
+        }
+        
+        .status-inactive {
+            color: #dc3545;
+        }
+        
+        .last-login {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transaksi.html">
+                            <i class="bi bi-receipt"></i> Transaksi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sparepart.html">
+                            <i class="bi bi-gear"></i> Sparepart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kendaraan.html">
+                            <i class="bi bi-truck"></i> Kendaraan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html">
+                            <i class="bi bi-list-check"></i> Layanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pelanggan.html">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="laporan.html">
+                            <i class="bi bi-bar-chart"></i> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="pengguna.html">
+                            <i class="bi bi-person-gear"></i> Pengguna
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h4 class="page-title mb-0">Manajemen Pengguna</h4>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notification-badge">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-count">3</span>
+                        </div>
+                        
+                        <div class="user-profile dropdown">
+                            <div class="user-avatar" data-bs-toggle="dropdown">
+                                A
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">Administrator</div>
+                                <div class="user-role">Admin</div>
+                            </div>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Akun</h6></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card primary">
+                            <div class="stat-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalUsers">0</h3>
+                                    <p>Total Pengguna</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="bi bi-person-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalAdmins">0</h3>
+                                    <p>Administrator</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="bi bi-tools"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalMechanics">0</h3>
+                                    <p>Mekanik</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="bi bi-cash"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalCashiers">0</h3>
+                                    <p>Kasir</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Bar -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex gap-2">
+                                    <div class="search-box">
+                                        <i class="bi bi-search"></i>
+                                        <input type="text" class="form-control" id="searchUser" 
+                                               placeholder="Cari nama atau username...">
+                                    </div>
+                                    <select class="form-select" id="filterRole" style="width: 150px;">
+                                        <option value="">Semua Role</option>
+                                        <option value="admin">Administrator</option>
+                                        <option value="mekanik">Mekanik</option>
+                                        <option value="kasir">Kasir</option>
+                                        <option value="pelanggan">Pelanggan</option>
+                                    </select>
+                                    <button class="btn btn-outline-primary" onclick="resetFilters()">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-primary" onclick="showAddUser()">
+                                    <i class="bi bi-plus-circle me-2"></i>Tambah Pengguna
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Users Table -->
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="50">#</th>
+                                        <th>Pengguna</th>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Kontak</th>
+                                        <th>Terdaftar</th>
+                                        <th>Status</th>
+                                        <th width="140">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTable">
+                                    <tr>
+                                        <td colspan="8" class="text-center py-5">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Memuat data pengguna...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted">
+                                Menampilkan <span id="startItem">0</span>-<span id="endItem">0</span> dari 
+                                <span id="totalItems">0</span> pengguna
+                            </div>
+                            <nav>
+                                <ul class="pagination pagination-sm mb-0" id="pagination">
+                                    <!-- Pagination will be inserted here -->
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let usersData = [];
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+        let currentPage = 1;
+        const itemsPerPage = 15;
+        let totalPages = 1;
+        
+        // Check authentication
+        if (!authToken) {
+            window.location.href = 'login.html';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsersData();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('searchUser').addEventListener('input', debounce(filterUsers, 500));
+            
+            // Filter select
+            document.getElementById('filterRole').addEventListener('change', filterUsers);
+            
+            // Sidebar toggle
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+        
+        // Load users data
+        async function loadUsersData(page = 1) {
+            try {
+                const response = await fetch(`${API_BASE}users.php?page=${page}&limit=${itemsPerPage}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    usersData = data.data.data || data.data;
+                    currentPage = data.data.pagination?.page || 1;
+                    totalPages = data.data.pagination?.total_pages || 1;
+                    
+                    // Update stats
+                    updateStatistics();
+                    
+                    // Render table
+                    renderUsersTable(usersData);
+                    updatePagination();
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                showError('Gagal memuat data pengguna');
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            const totalUsers = usersData.length;
+            const totalAdmins = usersData.filter(u => u.role === 'admin').length;
+            const totalMechanics = usersData.filter(u => u.role === 'mekanik').length;
+            const totalCashiers = usersData.filter(u => u.role === 'kasir').length;
+            
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalAdmins').textContent = totalAdmins;
+            document.getElementById('totalMechanics').textContent = totalMechanics;
+            document.getElementById('totalCashiers').textContent = totalCashiers;
+        }
+        
+        // Render users table
+        function renderUsersTable(data) {
+            const tbody = document.getElementById('usersTable');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-people display-4 text-muted"></i>
+                            <p class="mt-3">Tidak ada data pengguna</p>
+                            <button class="btn btn-primary btn-sm" onclick="showAddUser()">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Pengguna
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map((user, index) => `
+                <tr>
+                    <td>${((currentPage - 1) * itemsPerPage) + index + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="user-avatar-large me-3">
+                                ${user.nama.charAt(0).toUpperCase()}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">${user.nama}</div>
+                                <div class="text-muted">ID: ${user.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${user.username}</div>
+                        <div class="last-login">
+                            ${user.last_login ? `Login: ${formatDateTime(user.last_login)}` : 'Belum login'}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge role-badge role-${user.role}">
+                            ${getRoleText(user.role)}
+                        </span>
+                    </td>
+                    <td>
+                        <div>${user.telepon || '-'}</div>
+                        <div class="text-muted">${user.email || '-'}</div>
+                    </td>
+                    <td>
+                        <div>${formatDate(user.created_at)}</div>
+                        <div class="text-muted">${formatTimeAgo(user.created_at)}</div>
+                    </td>
+                    <td>
+                        <span class="status-active">
+                            <i class="bi bi-check-circle me-1"></i>Aktif
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-info" onclick="viewUser(${user.id})" 
+                                    title="Detail">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            ${currentUser.role === 'admin' && user.id !== currentUser.id ? `
+                                <button class="btn btn-outline-warning" onclick="editUser(${user.id})" 
+                                        title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="deleteUser(${user.id})" 
+                                        title="Hapus">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            ` : user.id === currentUser.id ? `
+                                <button class="btn btn-outline-warning" onclick="editUser(${user.id})" 
+                                        title="Edit Profil">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Update pagination
+        function updatePagination() {
+            const startItem = ((currentPage - 1) * itemsPerPage) + 1;
+            const endItem = Math.min(currentPage * itemsPerPage, usersData.length);
+            const totalItems = usersData.length * totalPages;
+            
+            document.getElementById('startItem').textContent = startItem;
+            document.getElementById('endItem').textContent = endItem;
+            document.getElementById('totalItems').textContent = totalItems;
+            
+            const pagination = document.getElementById('pagination');
+            let paginationHtml = '';
+            
+            // Previous button
+            paginationHtml += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    paginationHtml += `
+                        <li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                        </li>
+                    `;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    paginationHtml += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+            
+            // Next button
+            paginationHtml += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+            
+            pagination.innerHTML = paginationHtml;
+        }
+        
+        // Change page
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            loadUsersData(page);
+        }
+        
+        // Filter users
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchUser').value.toLowerCase();
+            const roleFilter = document.getElementById('filterRole').value;
+            
+            let filtered = usersData;
+            
+            if (searchTerm) {
+                filtered = filtered.filter(user =>
+                    user.nama.toLowerCase().includes(searchTerm) ||
+                    user.username.toLowerCase().includes(searchTerm) ||
+                    (user.email && user.email.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (roleFilter) {
+                filtered = filtered.filter(user => user.role === roleFilter);
+            }
+            
+            renderUsersTable(filtered);
+        }
+        
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('searchUser').value = '';
+            document.getElementById('filterRole').value = '';
+            renderUsersTable(usersData);
+        }
+        
+        // Show add user modal
+        function showAddUser() {
+            const modalContent = `
+                <form id="addUserForm" onsubmit="saveUser(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="nama" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="username" required>
+                                <div class="form-text">Digunakan untuk login</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" name="password" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Role <span class="text-danger">*</span></label>
+                                <select class="form-select" name="role" required>
+                                    <option value="">Pilih Role</option>
+                                    <option value="admin">Administrator</option>
+                                    <option value="mekanik">Mekanik</option>
+                                    <option value="kasir">Kasir</option>
+                                    <option value="pelanggan">Pelanggan</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Telepon</label>
+                                <input type="text" class="form-control" name="telepon">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Alamat</label>
+                        <textarea class="form-control" name="alamat" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Simpan
+                        </button>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Tambah Pengguna Baru', modalContent);
+        }
+        
+        // Save user
+        async function saveUser(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch(API_BASE + 'users.php', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pengguna berhasil ditambahkan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadUsersData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menambahkan pengguna'
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving user:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menyimpan'
+                });
+            }
+        }
+        
+        // View user details
+        async function viewUser(id) {
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.data;
+                    
+                    // Get additional info based on role
+                    let additionalInfo = '';
+                    
+                    if (user.role === 'pelanggan') {
+                        const vehiclesRes = await fetch(`${API_BASE}kendaraan.php?pelanggan_id=${id}`, {
+                            headers: { 'Authorization': 'Bearer ' + authToken }
+                        });
+                        
+                        if (vehiclesRes.ok) {
+                            const vehiclesData = await vehiclesRes.json();
+                            if (vehiclesData.success) {
+                                const vehicles = vehiclesData.data.data || vehiclesData.data || [];
+                                if (vehicles.length > 0) {
+                                    additionalInfo = `
+                                        <div class="mt-3">
+                                            <h6>Kendaraan (${vehicles.length})</h6>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Plat</th>
+                                                            <th>Merk/Model</th>
+                                                            <th>Jenis</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        ${vehicles.slice(0, 3).map(vehicle => `
+                                                            <tr>
+                                                                <td>${vehicle.nomor_plat}</td>
+                                                                <td>${vehicle.merk} ${vehicle.model}</td>
+                                                                <td>${vehicle.jenis_kendaraan}</td>
+                                                            </tr>
+                                                        `).join('')}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+                            }
+                        }
+                    }
+                    
+                    const modalContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Nama:</th>
+                                        <td>${user.nama}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Username:</th>
+                                        <td>${user.username}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Role:</th>
+                                        <td>
+                                            <span class="badge role-badge role-${user.role}">
+                                                ${getRoleText(user.role)}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td>${user.email || '-'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="140">Telepon:</th>
+                                        <td>${user.telepon || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Terdaftar:</th>
+                                        <td>${formatDateTime(user.created_at)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Status:</th>
+                                        <td>
+                                            <span class="status-active">
+                                                <i class="bi bi-check-circle me-1"></i>Aktif
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        ${user.alamat ? `
+                            <div class="mt-3">
+                                <h6>Alamat:</h6>
+                                <div class="alert alert-secondary">${user.alamat}</div>
+                            </div>
+                        ` : ''}
+                        
+                        ${additionalInfo}
+                        
+                        <div class="text-end mt-4">
+                            ${currentUser.role === 'admin' || user.id === currentUser.id ? `
+                                <button class="btn btn-warning" onclick="editUser(${user.id})">
+                                    <i class="bi bi-pencil me-1"></i>Edit
+                                </button>
+                            ` : ''}
+                            
+                            ${user.role === 'pelanggan' ? `
+                                <button class="btn btn-primary" onclick="viewCustomerDetail(${user.id})">
+                                    <i class="bi bi-people me-1"></i>Lihat sebagai Pelanggan
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                    
+                    showModal(`Detail: ${user.nama}`, modalContent);
+                }
+            } catch (error) {
+                console.error('Error viewing user:', error);
+                showError('Gagal memuat detail pengguna');
+            }
+        }
+        
+        // View customer detail (redirect to pelanggan page)
+        function viewCustomerDetail(userId) {
+            localStorage.setItem('viewCustomerId', userId);
+            window.location.href = 'pelanggan.html';
+        }
+        
+        // Edit user
+        async function editUser(id) {
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.data;
+                    const isCurrentUser = currentUser.id === user.id;
+                    
+                    const modalContent = `
+                        <form id="editUserForm" onsubmit="updateUser(event, ${id})">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="nama" 
+                                               value="${user.nama}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Username <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="username" 
+                                               value="${user.username}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password Baru</label>
+                                        <input type="password" class="form-control" name="password">
+                                        <div class="form-text">Kosongkan jika tidak ingin mengubah password</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Role ${currentUser.role === 'admin' && !isCurrentUser ? '<span class="text-danger">*</span>' : ''}</label>
+                                        <select class="form-select" name="role" ${currentUser.role === 'admin' && !isCurrentUser ? 'required' : 'disabled'}>
+                                            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrator</option>
+                                            <option value="mekanik" ${user.role === 'mekanik' ? 'selected' : ''}>Mekanik</option>
+                                            <option value="kasir" ${user.role === 'kasir' ? 'selected' : ''}>Kasir</option>
+                                            <option value="pelanggan" ${user.role === 'pelanggan' ? 'selected' : ''}>Pelanggan</option>
+                                        </select>
+                                        ${isCurrentUser ? '<div class="form-text">Tidak bisa mengubah role sendiri</div>' : ''}
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" 
+                                               value="${user.email || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Telepon</label>
+                                        <input type="text" class="form-control" name="telepon" 
+                                               value="${user.telepon || ''}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Alamat</label>
+                                <textarea class="form-control" name="alamat" rows="3">${user.alamat || ''}</textarea>
+                            </div>
+                            
+                            <div class="text-end mt-3">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>Update
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                    
+                    showModal(`${isCurrentUser ? 'Edit Profil' : 'Edit: ' + user.nama}`, modalContent);
+                }
+            } catch (error) {
+                console.error('Error editing user:', error);
+                showError('Gagal memuat data untuk edit');
+            }
+        }
+        
+        // Update user
+        async function updateUser(event, id) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Remove empty password field
+            if (!data.password) delete data.password;
+            
+            // If editing own profile and not admin, don't send role
+            if (currentUser.id === id && currentUser.role !== 'admin') {
+                delete data.role;
+            }
+            
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pengguna berhasil diupdate',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // If updating current user, update localStorage
+                    if (currentUser.id === id) {
+                        const updatedUser = { ...currentUser, ...data };
+                        localStorage.setItem('user', JSON.stringify(updatedUser));
+                        
+                        // Update UI
+                        document.querySelector('.user-avatar').textContent = updatedUser.nama.charAt(0);
+                        document.querySelector('.user-name').textContent = updatedUser.nama;
+                    }
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadUsersData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal mengupdate pengguna'
+                    });
+                }
+            } catch (error) {
+                console.error('Error updating user:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat mengupdate'
+                });
+            }
+        }
+        
+        // Delete user
+        async function deleteUser(id) {
+            // Prevent deleting own account
+            if (id === currentUser.id) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: 'Tidak bisa menghapus akun sendiri'
+                });
+                return;
+            }
+            
+            const confirm = await Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: 'Apakah Anda yakin ingin menghapus pengguna ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+            
+            if (!confirm.isConfirmed) return;
+            
+            try {
+                const response = await fetch(API_BASE + `users.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Pengguna berhasil dihapus',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Reload data
+                    loadUsersData(currentPage);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menghapus pengguna'
+                    });
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menghapus'
+                });
+            }
+        }
+        
+        // Helper functions
+        function getRoleText(role) {
+            const roleMap = {
+                'admin': 'Administrator',
+                'mekanik': 'Mekanik',
+                'kasir': 'Kasir',
+                'pelanggan': 'Pelanggan'
+            };
+            return roleMap[role] || role;
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+        
+        function formatDateTime(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function formatTimeAgo(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) return 'Hari ini';
+            if (diffDays === 1) return 'Kemarin';
+            if (diffDays < 7) return `${diffDays} hari yang lalu`;
+            if (diffDays < 30) return `${Math.floor(diffDays / 7)} minggu yang lalu`;
+            if (diffDays < 365) return `${Math.floor(diffDays / 30)} bulan yang lalu`;
+            return `${Math.floor(diffDays / 365)} tahun yang lalu`;
+        }
+        
+        function showModal(title, content, size = '') {
+            const modalHtml = `
+                <div class="modal fade" id="dynamicModal" tabindex="-1">
+                    <div class="modal-dialog ${size}">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalContainer').innerHTML = modalHtml;
+            const modal = new bootstrap.Modal(document.getElementById('dynamicModal'));
+            modal.show();
+            
+            // Cleanup after hide
+            document.getElementById('dynamicModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+        
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message
+            });
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    </script>
+</body>
+</html>

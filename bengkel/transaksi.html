@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaksi - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .status-badge { font-size: 0.75rem; padding: 0.25em 0.6em; }
+        .transaction-card { transition: all 0.3s; border-left: 4px solid; }
+        .transaction-card:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15); }
+        .transaction-card.menunggu { border-left-color: #ffc107; }
+        .transaction-card.diproses { border-left-color: #0dcaf0; }
+        .transaction-card.selesai { border-left-color: #198754; }
+        .transaction-card.dibatalkan { border-left-color: #dc3545; }
+        .transaction-card.sudah_bayar { border-left-color: #6610f2; }
+        .vehicle-info { font-size: 0.85rem; }
+        .amount { font-weight: 600; }
+        .customer-name { font-weight: 500; }
+        .date-badge { background-color: #e9ecef; color: #495057; font-size: 0.75rem; padding: 0.2em 0.5em; border-radius: 0.25rem; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo"><i class="bi bi-tools"></i></div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="transaksi.html"><i class="bi bi-receipt"></i> Transaksi</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="sparepart.html"><i class="bi bi-gear"></i> Sparepart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kendaraan.html"><i class="bi bi-truck"></i> Kendaraan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html"><i class="bi bi-list-check"></i> Layanan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pelanggan.html"><i class="bi bi-people"></i> Pelanggan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="laporan.html"><i class="bi bi-bar-chart"></i> Laporan</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pengguna.html"><i class="bi bi-person-gear"></i> Pengguna</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div id="content-wrapper">
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3"><i class="bi bi-list"></i></button>
+                        <h4 class="page-title mb-0">Manajemen Transaksi</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card primary">
+                            <div class="stat-content">
+                                <h3><span id="totalTransactions">0</span></h3>
+                                <p>Total Transaksi</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card info">
+                            <div class="stat-content">
+                                <h3><span id="processingTransactions">0</span></h3>
+                                <p>Dalam Proses</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card success">
+                            <div class="stat-content">
+                                <h3><span id="completedTransactions">0</span></h3>
+                                <p>Selesai</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card warning">
+                            <div class="stat-content">
+                                <h3><span id="totalIncome">0</span></h3>
+                                <p>Total Pendapatan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <input type="text" class="form-control w-auto" id="searchTransaction" placeholder="Cari plat/nama...">
+                                    <select class="form-select w-auto" id="filterStatus">
+                                        <option value="">Semua Status</option>
+                                        <option value="menunggu">Menunggu</option>
+                                        <option value="diproses">Diproses</option>
+                                        <option value="selesai">Selesai</option>
+                                        <option value="sudah_bayar">Sudah Bayar</option>
+                                    </select>
+                                    <input type="date" class="form-control w-auto" id="filterDate">
+                                    <button class="btn btn-outline-primary" onclick="clearFilters()"><i class="bi bi-x-circle"></i></button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="transaksi-baru.html" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Baru</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="btn-group">
+                        <input type="radio" class="btn-check" name="viewMode" id="viewCards" checked>
+                        <label class="btn btn-outline-primary" for="viewCards"><i class="bi bi-grid"></i> Cards</label>
+                        <input type="radio" class="btn-check" name="viewMode" id="viewTable">
+                        <label class="btn btn-outline-primary" for="viewTable"><i class="bi bi-list"></i> Table</label>
+                    </div>
+                </div>
+                
+                <div id="transactionsCardsView">
+                    <div class="row g-4" id="transactionsGrid"></div>
+                </div>
+                <div id="transactionsTableView" class="d-none">
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Kode</th>
+                                        <th>Kendaraan</th>
+                                        <th>Pelanggan</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionsTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted">Menampilkan <span id="startItem">0</span>-<span id="endItem">0</span> dari <span id="totalItems">0</span></div>
+                    <nav><ul class="pagination mb-0" id="pagination"></ul></nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let transactionsData = [];
+        let currentPage = 1;
+        const itemsPerPage = 12;
+        let totalPages = 1;
+
+        if (!authToken) window.location.href = 'login.html';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTransactionsData();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchTransaction').addEventListener('input', debounce(() => loadTransactionsData(1), 500));
+            document.getElementById('filterStatus').addEventListener('change', () => loadTransactionsData(1));
+            document.getElementById('filterDate').addEventListener('change', () => loadTransactionsData(1));
+            
+            document.getElementById('viewCards').addEventListener('change', () => {
+                document.getElementById('transactionsCardsView').classList.remove('d-none');
+                document.getElementById('transactionsTableView').classList.add('d-none');
+            });
+            document.getElementById('viewTable').addEventListener('change', () => {
+                document.getElementById('transactionsCardsView').classList.add('d-none');
+                document.getElementById('transactionsTableView').classList.remove('d-none');
+            });
+            
+            // Sidebar toggle logic
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+
+        async function loadTransactionsData(page = 1) {
+            try {
+                const search = document.getElementById('searchTransaction').value;
+                const status = document.getElementById('filterStatus').value;
+                const date = document.getElementById('filterDate').value;
+
+                let url = `${API_BASE}transaksi.php?page=${page}&limit=${itemsPerPage}`;
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (status) url += `&status=${status}`;
+                if (date) url += `&start_date=${date}`;
+
+                const response = await fetch(url, { headers: { 'Authorization': 'Bearer ' + authToken } });
+                const result = await response.json();
+
+                if (result.success) {
+                    transactionsData = result.data.data;
+                    currentPage = result.data.pagination.page;
+                    totalPages = result.data.pagination.total_pages;
+                    
+                    updateStatistics(result.data.stats);
+                    renderTransactionsGrid(transactionsData);
+                    renderTransactionsTable(transactionsData);
+                    updatePaginationUI(result.data.pagination.total_items);
+                }
+            } catch (err) { showError('Gagal memuat data'); }
+        }
+
+        function updateStatistics(stats) {
+            document.getElementById('totalTransactions').textContent = stats.total || 0;
+            document.getElementById('processingTransactions').textContent = stats.diproses || 0;
+            document.getElementById('completedTransactions').textContent = stats.selesai || 0;
+            document.getElementById('totalIncome').textContent = `Rp ${formatNumber(stats.total_pendapatan || 0)}`;
+        }
+
+        function updatePaginationUI(totalItems) {
+            const start = transactionsData.length > 0 ? ((currentPage - 1) * itemsPerPage) + 1 : 0;
+            const end = Math.min(currentPage * itemsPerPage, totalItems);
+            
+            document.getElementById('startItem').textContent = start;
+            document.getElementById('endItem').textContent = end;
+            document.getElementById('totalItems').textContent = totalItems;
+            
+            let html = `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadTransactionsData(${currentPage-1})">Prev</a></li>`;
+            for(let i=1; i<=totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="loadTransactionsData(${i})">${i}</a></li>`;
+            }
+            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadTransactionsData(${currentPage+1})">Next</a></li>`;
+            document.getElementById('pagination').innerHTML = html;
+        }
+
+        function renderTransactionsGrid(data) {
+            const grid = document.getElementById('transactionsGrid');
+            if (data.length === 0) { grid.innerHTML = '<div class="col-12 text-center py-5">Data tidak ditemukan</div>'; return; }
+            grid.innerHTML = data.map(t => `
+                <div class="col-md-4">
+                    <div class="card transaction-card ${t.status}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <strong>${t.kode_transaksi}</strong>
+                                <span class="badge ${getStatusBadgeClass(t.status)}">${getStatusText(t.status)}</span>
+                            </div>
+                            <div class="vehicle-info mb-2">
+                                <i class="bi bi-truck"></i> ${t.nomor_plat} - ${t.merk_kendaraan || ''}<br>
+                                <i class="bi bi-person"></i> ${t.nama_pelanggan || '-'}
+                            </div>
+                            <div class="border-top pt-2 d-flex justify-content-between align-items-center">
+                                <span class="text-primary fw-bold">Rp ${formatNumber(t.total_bayar)}</span>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewTransaction(${t.id})"><i class="bi bi-eye"></i></button>
+                                    ${t.status !== 'sudah_bayar' ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteTransaction(${t.id})"><i class="bi bi-trash"></i></button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTransactionsTable(data) {
+            const tbody = document.getElementById('transactionsTable');
+            tbody.innerHTML = data.map((t, i) => `
+                <tr>
+                    <td>${((currentPage-1)*itemsPerPage)+i+1}</td>
+                    <td>${t.kode_transaksi}</td>
+                    <td>${t.nomor_plat}</td>
+                    <td>${t.nama_pelanggan}</td>
+                    <td><span class="badge ${getStatusBadgeClass(t.status)}">${getStatusText(t.status)}</span></td>
+                    <td><button class="btn btn-sm btn-info" onclick="viewTransaction(${t.id})">Detail</button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function viewTransaction(id) {
+            const res = await fetch(`${API_BASE}transaksi.php?id=${id}`, { headers: {'Authorization': 'Bearer '+authToken} });
+            const result = await res.json();
+            if (result.success) {
+                const t = result.data;
+                const modalHtml = `
+                    <div class="modal fade" id="detailModal">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header"><h5>Detail ${t.kode_transaksi}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-6"><p>Pelanggan: ${t.nama_pelanggan}</p><p>Mekanik: ${t.nama_mekanik || '-'}</p></div>
+                                        <div class="col-6 text-end"><p>Total: <strong>Rp ${formatNumber(t.total_bayar)}</strong></p></div>
+                                    </div>
+                                    <hr>
+                                    <h6>Items:</h6>
+                                    <ul class="list-group">
+                                        ${t.details.map(d => `<li class="list-group-item d-flex justify-content-between">${d.nama_layanan || d.nama_part} <span>Rp ${formatNumber(d.subtotal)}</span></li>`).join('')}
+                                    </ul>
+                                    <div class="mt-4 text-end">
+                                        ${t.status === 'selesai' ? `<button class="btn btn-success" onclick="processPayment(${t.id})">Bayar</button>` : ''}
+                                        ${t.status === 'menunggu' ? `<button class="btn btn-primary" onclick="confirmUpdateStatus(${t.id}, 'diproses')">Mulai Proses</button>` : ''}
+                                        ${t.status === 'diproses' ? `<button class="btn btn-success" onclick="confirmUpdateStatus(${t.id}, 'selesai')">Selesaikan</button>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                document.getElementById('modalContainer').innerHTML = modalHtml;
+                new bootstrap.Modal(document.getElementById('detailModal')).show();
+            }
+        }
+
+        async function processPayment(id) {
+            const { value: formValues } = await Swal.fire({
+                title: 'Proses Pembayaran',
+                html: '<input id="swal-dibayar" class="swal2-input" type="number" placeholder="Jumlah Bayar">',
+                focusConfirm: false,
+                preConfirm: () => [document.getElementById('swal-dibayar').value]
+            });
+
+            if (formValues) {
+                const response = await fetch(`${API_BASE}transaksi.php?id=${id}`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer '+authToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pembayaran: { dibayar: formValues[0], total: 0, metode: 'tunai' } })
+                });
+                const res = await response.json();
+                if(res.success) { 
+                    Swal.fire('Sukses', 'Kembalian: Rp ' + formatNumber(res.data.kembalian), 'success');
+                    loadTransactionsData(currentPage);
+                }
+            }
+        }
+
+        async function confirmUpdateStatus(id, status) {
+            const res = await fetch(`${API_BASE}transaksi.php?id=${id}`, {
+                method: 'PUT',
+                headers: { 'Authorization': 'Bearer '+authToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            if((await res.json()).success) { 
+                bootstrap.Modal.getInstance(document.getElementById('detailModal')).hide();
+                loadTransactionsData(currentPage);
+            }
+        }
+
+        async function deleteTransaction(id) {
+            if(!(await Swal.fire({ title: 'Hapus?', showCancelButton: true }).then(r => r.isConfirmed))) return;
+            const res = await fetch(`${API_BASE}transaksi.php?id=${id}`, { method: 'DELETE', headers: {'Authorization': 'Bearer '+authToken} });
+            if((await res.json()).success) loadTransactionsData(currentPage);
+        }
+
+        function clearFilters() {
+            document.getElementById('searchTransaction').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterDate').value = '';
+            loadTransactionsData(1);
+        }
+
+        function formatNumber(n) { return new Intl.NumberFormat('id-ID').format(n); }
+        function getStatusBadgeClass(s) {
+            const map = { 'menunggu': 'bg-warning', 'diproses': 'bg-info', 'selesai': 'bg-success', 'sudah_bayar': 'bg-primary' };
+            return map[s] || 'bg-secondary';
+        }
+        function getStatusText(s) { return s.replace('_', ' ').toUpperCase(); }
+        function debounce(f, w) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), w); }; }
+        function showError(m) { Swal.fire('Error', m, 'error'); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sparepart - Sistem Bengkel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <link href="assets/css/style.css" rel="stylesheet">
+    <style>
+        .stock-low {
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        
+        .stock-out {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        
+        .stock-ok {
+            background-color: rgba(25, 135, 84, 0.1);
+        }
+        
+        .stock-badge {
+            font-size: 0.75rem;
+            padding: 0.25em 0.6em;
+        }
+        
+        .price-info {
+            font-size: 0.85rem;
+        }
+        
+        .location-badge {
+            background-color: #e9ecef;
+            color: #495057;
+            font-size: 0.75rem;
+            padding: 0.2em 0.5em;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3>Bengkel Jaya</h3>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="transaksi.html">
+                            <i class="bi bi-receipt"></i> Transaksi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="sparepart.html">
+                            <i class="bi bi-gear"></i> Sparepart
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="kendaraan.html">
+                            <i class="bi bi-truck"></i> Kendaraan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="layanan.html">
+                            <i class="bi bi-list-check"></i> Layanan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pelanggan.html">
+                            <i class="bi bi-people"></i> Pelanggan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="laporan.html">
+                            <i class="bi bi-bar-chart"></i> Laporan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="pengguna.html">
+                            <i class="bi bi-person-gear"></i> Pengguna
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div id="content-wrapper">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="topbar-content">
+                    <div class="d-flex align-items-center">
+                        <button id="sidebarToggle" class="me-3">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <h4 class="page-title mb-0">Manajemen Sparepart</h4>
+                    </div>
+                    
+                    <div class="user-menu">
+                        <div class="notification-badge">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="notification-count">3</span>
+                        </div>
+                        
+                        <div class="user-profile dropdown">
+                            <div class="user-avatar" data-bs-toggle="dropdown">
+                                A
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">Administrator</div>
+                                <div class="user-role">Admin</div>
+                            </div>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">Akun</h6></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content -->
+            <div class="content">
+                <!-- Quick Stats -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card success">
+                            <div class="stat-icon">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="totalItems">0</h3>
+                                    <p>Total Sparepart</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="stockOk">0</h3>
+                                    <p>Stok Aman</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="stockLow">0</h3>
+                                    <p>Stok Rendah</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card danger">
+                            <div class="stat-icon">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-numbers">
+                                    <h3 id="stockOut">0</h3>
+                                    <p>Stok Habis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Bar -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex gap-2">
+                                    <div class="search-box">
+                                        <i class="bi bi-search"></i>
+                                        <input type="text" class="form-control" id="searchSparepart" 
+                                               placeholder="Cari sparepart...">
+                                    </div>
+                                    <select class="form-select" id="filterBrand" style="width: 200px;">
+                                        <option value="">Semua Merk</option>
+                                    </select>
+                                    <select class="form-select" id="filterStatus" style="width: 180px;">
+                                        <option value="">Semua Status</option>
+                                        <option value="aman">Stok Aman</option>
+                                        <option value="rendah">Stok Rendah</option>
+                                        <option value="habis">Stok Habis</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <button class="btn btn-primary" onclick="showAddSparepart()">
+                                    <i class="bi bi-plus-circle me-2"></i>Tambah Sparepart
+                                </button>
+                                <button class="btn btn-warning ms-2" onclick="showStockAdjustment()">
+                                    <i class="bi bi-box-arrow-in-down me-2"></i>Adjust Stok
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sparepart Table -->
+                <div class="card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="50">#</th>
+                                        <th>Kode Part</th>
+                                        <th>Nama Sparepart</th>
+                                        <th>Merk/Tipe</th>
+                                        <th>Harga</th>
+                                        <th>Stok</th>
+                                        <th>Status</th>
+                                        <th>Lokasi</th>
+                                        <th width="120">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sparepartTable">
+                                    <tr>
+                                        <td colspan="9" class="text-center py-5">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Memuat data sparepart...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Container -->
+    <div id="modalContainer"></div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        const API_BASE = 'http://localhost/bengkel/api/';
+        let authToken = localStorage.getItem('auth_token');
+        let sparepartData = [];
+        
+        // Check authentication
+        if (!authToken) {
+            window.location.href = 'login.html';
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSparepartData();
+            setupEventListeners();
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Search input
+            document.getElementById('searchSparepart').addEventListener('input', debounce(filterSparepart, 300));
+            
+            // Filter select
+            document.getElementById('filterBrand').addEventListener('change', filterSparepart);
+            document.getElementById('filterStatus').addEventListener('change', filterSparepart);
+            
+            // Sidebar toggle
+            document.getElementById('sidebarToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+        
+        // Load sparepart data
+        async function loadSparepartData() {
+            try {
+                const response = await fetch(API_BASE + 'sparepart.php?active_only=true', {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    throw new Error('Network response was not ok');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    sparepartData = data.data.data;
+                    
+                    // Update stats
+                    updateStatistics();
+                    
+                    // Update brand filter
+                    updateBrandFilter(data.data.brands);
+                    
+                    // Render table
+                    renderSparepartTable(sparepartData);
+                }
+            } catch (error) {
+                console.error('Error loading sparepart:', error);
+                showError('Gagal memuat data sparepart');
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            const totalItems = sparepartData.length;
+            const stockOk = sparepartData.filter(item => item.status_stok === 'aman').length;
+            const stockLow = sparepartData.filter(item => item.status_stok === 'rendah').length;
+            const stockOut = sparepartData.filter(item => item.status_stok === 'habis').length;
+            
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('stockOk').textContent = stockOk;
+            document.getElementById('stockLow').textContent = stockLow;
+            document.getElementById('stockOut').textContent = stockOut;
+        }
+        
+        // Update brand filter
+        function updateBrandFilter(brands) {
+            const filterBrand = document.getElementById('filterBrand');
+            filterBrand.innerHTML = '<option value="">Semua Merk</option>';
+            
+            brands.forEach(brand => {
+                if (brand) {
+                    const option = document.createElement('option');
+                    option.value = brand;
+                    option.textContent = brand;
+                    filterBrand.appendChild(option);
+                }
+            });
+        }
+        
+        // Render sparepart table
+        function renderSparepartTable(data) {
+            const tbody = document.getElementById('sparepartTable');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <p class="mt-3">Tidak ada data sparepart</p>
+                            <button class="btn btn-primary btn-sm" onclick="showAddSparepart()">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Sparepart
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map((item, index) => `
+                <tr class="${getStockRowClass(item)}">
+                    <td>${index + 1}</td>
+                    <td>
+                        <strong>${item.kode_part}</strong>
+                        ${item.lokasi_rak ? `<div><span class="location-badge">${item.lokasi_rak}</span></div>` : ''}
+                    </td>
+                    <td>
+                        <div class="fw-semibold">${item.nama_part}</div>
+                        ${item.tipe ? `<small class="text-muted">${item.tipe}</small>` : ''}
+                    </td>
+                    <td>${item.merk || '-'}</td>
+                    <td>
+                        <div class="fw-semibold">Rp ${formatNumber(item.harga_jual)}</div>
+                        <small class="price-info text-muted">Beli: Rp ${formatNumber(item.harga)}</small>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold">${item.stok}</span>
+                            <span class="text-muted">${item.satuan}</span>
+                        </div>
+                        <small class="text-muted">Min: ${item.minimal_stok}</small>
+                    </td>
+                    <td>
+                        <span class="badge stock-badge bg-${item.status_color}">
+                            ${item.status_stok}
+                        </span>
+                    </td>
+                    <td>${item.lokasi_rak || '-'}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-info" onclick="viewSparepart(${item.id})" 
+                                    title="Detail">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="editSparepart(${item.id})" 
+                                    title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteSparepart(${item.id})" 
+                                    title="Hapus">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Filter sparepart
+        function filterSparepart() {
+            const searchTerm = document.getElementById('searchSparepart').value.toLowerCase();
+            const brandFilter = document.getElementById('filterBrand').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+            
+            let filtered = sparepartData;
+            
+            if (searchTerm) {
+                filtered = filtered.filter(item =>
+                    item.nama_part.toLowerCase().includes(searchTerm) ||
+                    item.kode_part.toLowerCase().includes(searchTerm) ||
+                    (item.merk && item.merk.toLowerCase().includes(searchTerm)) ||
+                    (item.tipe && item.tipe.toLowerCase().includes(searchTerm))
+                );
+            }
+            
+            if (brandFilter) {
+                filtered = filtered.filter(item => item.merk === brandFilter);
+            }
+            
+            if (statusFilter) {
+                filtered = filtered.filter(item => item.status_stok === statusFilter);
+            }
+            
+            renderSparepartTable(filtered);
+        }
+        
+        // Show add sparepart modal
+        function showAddSparepart() {
+            const modalContent = `
+                <form id="addSparepartForm" onsubmit="saveSparepart(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Kode Part</label>
+                                <input type="text" class="form-control" name="kode_part" 
+                                       placeholder="Akan digenerate otomatis">
+                                <div class="form-text">Biarkan kosong untuk generate otomatis</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Nama Part <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="nama_part" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Merk</label>
+                                <input type="text" class="form-control" name="merk">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Tipe</label>
+                                <input type="text" class="form-control" name="tipe">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Harga Beli <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="harga" required min="0">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Harga Jual <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="harga_jual" required min="0">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Stok Awal</label>
+                                <input type="number" class="form-control" name="stok" value="0" min="0">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Satuan</label>
+                                <input type="text" class="form-control" name="satuan" value="pcs">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Minimal Stok</label>
+                                <input type="number" class="form-control" name="minimal_stok" value="5" min="1">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Lokasi Rak</label>
+                                <input type="text" class="form-control" name="lokasi_rak" placeholder="Contoh: A1, B2">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>Simpan
+                        </button>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Tambah Sparepart Baru', modalContent, 'modal-lg');
+        }
+        
+        // Save sparepart
+        async function saveSparepart(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Convert numbers
+            data.harga = parseFloat(data.harga);
+            data.harga_jual = parseFloat(data.harga_jual);
+            data.stok = parseInt(data.stok) || 0;
+            data.minimal_stok = parseInt(data.minimal_stok) || 5;
+            
+            // Remove empty fields
+            Object.keys(data).forEach(key => {
+                if (data[key] === '') delete data[key];
+            });
+            
+            try {
+                const response = await fetch(API_BASE + 'sparepart.php', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Sparepart berhasil ditambahkan',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadSparepartData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menambahkan sparepart'
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving sparepart:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menyimpan'
+                });
+            }
+        }
+        
+        // Show stock adjustment modal
+        function showStockAdjustment() {
+            const modalContent = `
+                <form id="adjustStockForm" onsubmit="adjustStock(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Sparepart <span class="text-danger">*</span></label>
+                        <select class="form-select" id="adjustSparepartId" required>
+                            <option value="">Pilih Sparepart...</option>
+                            ${sparepartData.map(item => `
+                                <option value="${item.id}">
+                                    ${item.kode_part} - ${item.nama_part} (Stok: ${item.stok} ${item.satuan})
+                                </option>
+                            `).join('')}
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jenis Adjustment <span class="text-danger">*</span></label>
+                                <select class="form-select" id="adjustType" required>
+                                    <option value="masuk">Stok Masuk (+)</option>
+                                    <option value="keluar">Stok Keluar (-)</option>
+                                    <option value="adjust">Adjust Manual</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Jumlah <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="adjustQty" 
+                                       min="1" value="1" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Keterangan</label>
+                        <textarea class="form-control" id="adjustNote" rows="2" 
+                                  placeholder="Alasan adjustment..."></textarea>
+                    </div>
+                    
+                    <div class="text-end mt-3">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Proses
+                        </button>
+                    </div>
+                </form>
+            `;
+            
+            showModal('Adjustment Stok Sparepart', modalContent);
+        }
+        
+        // Adjust stock
+        async function adjustStock(event) {
+            event.preventDefault();
+            
+            const sparepartId = document.getElementById('adjustSparepartId').value;
+            const adjustType = document.getElementById('adjustType').value;
+            const adjustQty = parseInt(document.getElementById('adjustQty').value);
+            const adjustNote = document.getElementById('adjustNote').value;
+            
+            if (!sparepartId) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Peringatan',
+                    text: 'Pilih sparepart terlebih dahulu'
+                });
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_BASE + `sparepart.php?id=${sparepartId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        adjust_stok: true,
+                        adjust_jumlah: adjustType === 'keluar' ? -adjustQty : adjustQty,
+                        adjust_keterangan: adjustNote
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Stok berhasil diadjust',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadSparepartData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal mengadjust stok'
+                    });
+                }
+            } catch (error) {
+                console.error('Error adjusting stock:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan'
+                });
+            }
+        }
+        
+        // View sparepart details
+        async function viewSparepart(id) {
+            try {
+                const response = await fetch(API_BASE + `sparepart.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const item = result.data;
+                    
+                    const modalContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="120">Kode Part:</th>
+                                        <td>${item.kode_part}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Nama Part:</th>
+                                        <td>${item.nama_part}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Merk:</th>
+                                        <td>${item.merk || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Tipe:</th>
+                                        <td>${item.tipe || '-'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Satuan:</th>
+                                        <td>${item.satuan}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th width="120">Harga Beli:</th>
+                                        <td>Rp ${formatNumber(item.harga)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Harga Jual:</th>
+                                        <td>Rp ${formatNumber(item.harga_jual)}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Stok:</th>
+                                        <td>
+                                            <span class="badge bg-${getStockColor(item)}">
+                                                ${item.stok} ${item.satuan}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Minimal Stok:</th>
+                                        <td>${item.minimal_stok}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Lokasi:</th>
+                                        <td>${item.lokasi_rak || '-'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6>Status Stok:</h6>
+                            <div class="alert alert-${getStockColor(item)}">
+                                <i class="bi ${getStockIcon(item)} me-2"></i>
+                                ${getStockMessage(item)}
+                            </div>
+                        </div>
+                        
+                        <div class="text-end mt-3">
+                            <button class="btn btn-warning" onclick="editSparepart(${item.id})">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </button>
+                        </div>
+                    `;
+                    
+                    showModal(`Detail: ${item.nama_part}`, modalContent, 'modal-lg');
+                }
+            } catch (error) {
+                console.error('Error viewing sparepart:', error);
+                showError('Gagal memuat detail sparepart');
+            }
+        }
+        
+        // Edit sparepart
+        async function editSparepart(id) {
+            try {
+                const response = await fetch(API_BASE + `sparepart.php?id=${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const item = result.data;
+                    
+                    const modalContent = `
+                        <form id="editSparepartForm" onsubmit="updateSparepart(event, ${id})">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Kode Part <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="kode_part" 
+                                               value="${item.kode_part}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Part <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="nama_part" 
+                                               value="${item.nama_part}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Merk</label>
+                                        <input type="text" class="form-control" name="merk" 
+                                               value="${item.merk || ''}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tipe</label>
+                                        <input type="text" class="form-control" name="tipe" 
+                                               value="${item.tipe || ''}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Harga Beli <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" name="harga" 
+                                               value="${item.harga}" required min="0">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Harga Jual <span class="text-danger">*</span></label>
+                                        <input type="number" class="form-control" name="harga_jual" 
+                                               value="${item.harga_jual}" required min="0">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Satuan</label>
+                                        <input type="text" class="form-control" name="satuan" 
+                                               value="${item.satuan}">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Minimal Stok</label>
+                                        <input type="number" class="form-control" name="minimal_stok" 
+                                               value="${item.minimal_stok}" min="1">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Lokasi Rak</label>
+                                        <input type="text" class="form-control" name="lokasi_rak" 
+                                               value="${item.lokasi_rak || ''}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+                                        <select class="form-select" name="is_active">
+                                            <option value="1" ${item.is_active ? 'selected' : ''}>Aktif</option>
+                                            <option value="0" ${!item.is_active ? 'selected' : ''}>Tidak Aktif</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-end mt-3">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save me-1"></i>Update
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                    
+                    showModal(`Edit: ${item.nama_part}`, modalContent, 'modal-lg');
+                }
+            } catch (error) {
+                console.error('Error editing sparepart:', error);
+                showError('Gagal memuat data untuk edit');
+            }
+        }
+        
+        // Update sparepart
+        async function updateSparepart(event, id) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Convert numbers
+            data.harga = parseFloat(data.harga);
+            data.harga_jual = parseFloat(data.harga_jual);
+            data.minimal_stok = parseInt(data.minimal_stok) || 5;
+            data.is_active = parseInt(data.is_active);
+            
+            try {
+                const response = await fetch(API_BASE + `sparepart.php?id=${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Sparepart berhasil diupdate',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('dynamicModal'));
+                    modal.hide();
+                    
+                    // Reload data
+                    loadSparepartData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal mengupdate sparepart'
+                    });
+                }
+            } catch (error) {
+                console.error('Error updating sparepart:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat mengupdate'
+                });
+            }
+        }
+        
+        // Delete sparepart
+        async function deleteSparepart(id) {
+            const confirm = await Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: 'Apakah Anda yakin ingin menghapus sparepart ini?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+            
+            if (!confirm.isConfirmed) return;
+            
+            try {
+                const response = await fetch(API_BASE + `sparepart.php?id=${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + authToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil',
+                        text: 'Sparepart berhasil dihapus',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    
+                    // Reload data
+                    loadSparepartData();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal',
+                        text: result.message || 'Gagal menghapus sparepart'
+                    });
+                }
+            } catch (error) {
+                console.error('Error deleting sparepart:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Terjadi kesalahan saat menghapus'
+                });
+            }
+        }
+        
+        // Helper functions
+        function getStockRowClass(item) {
+            if (item.status_stok === 'habis') return 'stock-out';
+            if (item.status_stok === 'rendah') return 'stock-low';
+            return 'stock-ok';
+        }
+        
+        function getStockColor(item) {
+            if (item.status_stok === 'habis') return 'danger';
+            if (item.status_stok === 'rendah') return 'warning';
+            return 'success';
+        }
+        
+        function getStockIcon(item) {
+            if (item.status_stok === 'habis') return 'bi-x-circle';
+            if (item.status_stok === 'rendah') return 'bi-exclamation-triangle';
+            return 'bi-check-circle';
+        }
+        
+        function getStockMessage(item) {
+            if (item.status_stok === 'habis') return 'Stok habis, perlu restock segera!';
+            if (item.status_stok === 'rendah') return `Stok rendah (${item.stok}), hampir mencapai minimal (${item.minimal_stok})`;
+            return 'Stok aman';
+        }
+        
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+        
+        function showModal(title, content, size = '') {
+            const modalHtml = `
+                <div class="modal fade" id="dynamicModal" tabindex="-1">
+                    <div class="modal-dialog ${size}">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalContainer').innerHTML = modalHtml;
+            const modal = new bootstrap.Modal(document.getElementById('dynamicModal'));
+            modal.show();
+            
+            // Cleanup after hide
+            document.getElementById('dynamicModal').addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+        
+        function showError(message) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: message
+            });
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    </script>
+</body>
+</html>
